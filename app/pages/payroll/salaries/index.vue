@@ -184,12 +184,12 @@ function formatCurrency(value?: number | null) {
 
 // One scrolling list: the next salaries load as the end comes into view. A row (or card) opens the teacher's salary.
 const { items: salaries, meta, loading, loadingMore, failed, error: listError, sentinel, reload, loadMore } =
-  useInfiniteList<TeacherSalary>((page, size) => PayrollApi().listSalaries(page, size, String(route.query.search ?? ''),
+  useInfiniteList<SalaryStructure>((page, size) => PayrollApi().listSalaries(page, size, String(route.query.search ?? ''),
     sortBy.value, sortDirection.value) as any)
 
 watch(() => [route.query.search, route.query.sort], () => reload())
 
-function openSalary(s: TeacherSalary) {
+function openSalary(s: SalaryStructure) {
   navigateTo(`/payroll/salaries/${s.teacher.id}`)
 }
 

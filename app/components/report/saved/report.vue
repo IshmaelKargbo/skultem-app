@@ -41,8 +41,8 @@ const stats = computed(() => {
         .at(-1)
 
     return [
-        { label: 'Total Saved',  value: total,                                        icon: 'lucide:bar-chart-3', color: 'warning' },
-        { label: 'Last Updated', value: latest ? formatDateTime(latest as string) : '-', icon: 'lucide:clock',      color: 'success' },
+        { label: 'Total Saved',  value: total,                                        icon: 'lucide:bar-chart-3', color: 'warning' as UiColor },
+        { label: 'Last Updated', value: latest ? formatDateTime(latest as string) : '-', icon: 'lucide:clock',      color: 'success' as UiColor },
     ]
 })
 </script>

@@ -365,6 +365,15 @@ interface Settings {
   heightMm: number
   bgImageUrl: string
   bgOpacity: number
+  logoSize?: number
+  logoRadius?: number
+  signatureSize?: number
+  photoSize?: number
+  photoPadding?: number
+  photoBorder?: number
+  cardBorder?: number
+  logoBoxSize?: number
+  logoPadding?: number
 }
 
 interface Template {

@@ -18,6 +18,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { ref, computed, onMounted, defineAsyncComponent } from "vue"
 
 const store = useWidgetStore()
@@ -46,7 +47,7 @@ function parseMonth(month: string) {
   return months[month] ?? month
 }
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: "attendance-trend",
     toolbar: { show: false },

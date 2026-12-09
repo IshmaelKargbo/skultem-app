@@ -157,12 +157,13 @@ function statusLabel(status: TeacherAttendanceStatus | null) {
 }
 
 function statusColor(status: TeacherAttendanceStatus | null) {
-  return {
+  const colors: Record<string, string> = {
     PRESENT: '#15803d',
     LATE: '#b45309',
     ABSENT: '#b91c1c',
     EXCUSED: '#1d4ed8'
-  }[status || ''] || '#4b5563'
+  }
+  return colors[status || ''] || '#4b5563'
 }
 
 function recordedByLabel(row: TeacherRosterEntry) {

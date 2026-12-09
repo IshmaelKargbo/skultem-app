@@ -181,7 +181,7 @@ definePageMeta({
               </div>
               <div>
                 <p class="text-xs text-muted">Times Issued</p>
-                <p class="mt-0.5 text-lg font-semibold text-highlighted">{{ historyMeta.total ?? 0 }}</p>
+                <p class="mt-0.5 text-lg font-semibold text-highlighted">{{ historyMeta?.total ?? 0 }}</p>
               </div>
             </div>
           </div>

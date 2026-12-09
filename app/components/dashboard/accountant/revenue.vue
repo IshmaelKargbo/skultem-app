@@ -15,6 +15,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { ref, computed, onMounted, defineAsyncComponent } from "vue"
 const { format } = useMoney()
 const store = useWidgetStore()
@@ -25,7 +26,7 @@ const labels = ref<string[]>([])
 const chartSeries = ref<any[]>([])
 const colors = ref<string[]>([])
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
     chart: {
         id: "revenue-by-month",
         type: "bar",
@@ -46,7 +47,7 @@ const chartOptions = computed(() => ({
     yaxis: {
         title: { text: "Revenue" },
         labels: {
-            formatter: (val: number) => val
+            formatter: (val: number) => String(val)
         }
     },
 

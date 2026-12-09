@@ -31,7 +31,7 @@ const columns: TableColumn<Fee>[] = [
   { id: 'actions', meta: { class: { td: 'text-right' } } }
 ]
 
-const parseStateColor: Record<string, string> = {
+const parseStateColor: Record<string, UiColor> = {
   "Paid": "success",
   "Overdue": "error",
   "Pending": "warning"

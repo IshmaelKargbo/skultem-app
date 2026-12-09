@@ -153,7 +153,7 @@ export function moduleForPaths(paths: string[]): string | null {
 }
 
 // Icon per category, shown on the Modules page's section headers.
-export const CATEGORY_ICON: StringMap = {
+export const MODULE_CATEGORY_ICON: StringMap = {
     academics: 'i-lucide-graduation-cap',
     finance: 'i-lucide-banknote',
     people: 'i-lucide-users',

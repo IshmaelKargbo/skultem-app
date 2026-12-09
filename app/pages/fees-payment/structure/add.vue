@@ -79,7 +79,7 @@ type FeeStructureForm = {
   classIds: string[];
   termId: string;
   feeCategory: string;
-  amount: number | null;
+  amount: number | undefined;
   dueDate: string;
   studentIds: string[];
   allowInstallment: boolean;
@@ -98,7 +98,7 @@ const state = reactive<FeeStructureForm>({
   classIds: [],
   termId: "",
   feeCategory: "",
-  amount: null,
+  amount: undefined,
   dueDate: "",
   studentIds: [],
   allowInstallment: false,
@@ -362,7 +362,7 @@ definePageMeta({
               </UFormField>
 
               <FeeStructureInstallmentPlan v-if="state.allowInstallment" v-model="state.installments"
-                :amount="state.amount" :term-start="selectedTerm?.startDate" :term-end="selectedTerm?.endDate"
+                :amount="state.amount ?? null" :term-start="selectedTerm?.startDate" :term-end="selectedTerm?.endDate"
                 :year-terms="yearTerms" :disabled="isLoading" />
 
               <!-- Has Supply -->

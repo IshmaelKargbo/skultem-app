@@ -5,6 +5,8 @@ export type Student = {
     enrollmentId: string
     admissionNumber: string
     dateOfBirth: string
+    // Whole years, worked out by the backend from dateOfBirth (null when it is unknown).
+    age?: number | null
     photo: string
     guardian: Parent
     relationship: string

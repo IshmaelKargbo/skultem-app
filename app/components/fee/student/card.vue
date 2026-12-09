@@ -65,7 +65,7 @@ const statusStyles: Record<string, { label: string, color: 'success' | 'warning'
     'N/A': { label: 'N/A', color: 'neutral' }
 }
 
-const statusStyle = computed(() => statusStyles[student.feeDetail.status] ?? statusStyles.Pending)
+const statusStyle = computed(() => statusStyles[student.feeDetail.status] ?? statusStyles.Pending!)
 
 const discount = computed(() => Number(student.feeDetail.discount || 0))
 

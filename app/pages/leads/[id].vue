@@ -318,7 +318,7 @@ definePageMeta({ role: [Role.SYSTEM_ADMIN] })
               <UFormField label="Phone" :error="shown('phone')"><UInput v-model="form.phone" class="w-full" /></UFormField>
               <UFormField label="City"><UInput v-model="form.city" class="w-full" /></UFormField>
               <UFormField label="Assigned to">
-                <USelect v-model="form.assignedToId" class="w-full" value-key="value" placeholder="Nobody yet" icon="i-lucide-user-check"
+                <USelect :model-value="form.assignedToId ?? undefined" @update:model-value="form.assignedToId = $event ?? null" class="w-full" value-key="value" placeholder="Nobody yet" icon="i-lucide-user-check"
                   :items="staff.map(s => ({ label: s.name, value: s.id }))" />
               </UFormField>
               <UFormField v-if="!closed" label="Next follow-up"><DateTimeInput v-model="followUp" class="w-full" /></UFormField>

@@ -206,7 +206,6 @@
 </template>
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { FormSubmitEvent } from '#ui/types'
 
 const classSubjectStore = useClassSubjectStore()
 const classStore = useClassSessionStore()
@@ -272,7 +271,7 @@ const schema = yup.object({
   term: yup.string().required('Term is required'),
 })
 
-async function onSubmit(event: FormSubmitEvent<SchemeForm>) {
+async function onSubmit() {
   isLoading.value = true
 
   try {

@@ -345,7 +345,7 @@ async function fetchAssessment() {
     await assessmentStore.fetchClassAssessments(selected.value.classId)
 
     if (assessmentItems.value && assessmentItems.value.length > 0)
-        state.assessment = assessmentItems.value[0].value
+        state.assessment = assessmentItems.value[0]!.value
 }
 
 watch(

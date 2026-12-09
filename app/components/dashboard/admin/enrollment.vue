@@ -12,6 +12,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const store = useDashboardStore()
 const ApexChart = defineAsyncComponent(() => import('vue3-apexcharts'))
 
@@ -26,7 +27,7 @@ const chartSeries = computed(() => [
     }
 ])
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
     chart: {
         id: 'enrollment-trend',
         type: 'line',

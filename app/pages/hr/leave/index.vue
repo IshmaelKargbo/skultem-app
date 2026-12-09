@@ -31,7 +31,7 @@
                         <UInput v-model="search" icon="i-lucide-search" placeholder="Search employee..."
                             class="md:col-span-2" />
                         <USelect v-model="status" :items="statusOptions" value-key="value" placeholder="Status" />
-                        <USelect v-model="type" :items="typeOptions" value-key="value" placeholder="Leave Type" />
+                        <USelect :model-value="type || undefined" @update:model-value="type = $event ?? ''" :items="typeOptions" value-key="value" placeholder="Leave Type" />
                     </div>
                     <div>
                         <UButton :icon="DELETE_ICON" variant="outline" color="error" label="Clear"
@@ -128,7 +128,7 @@ const typeOptions = LEAVE_TYPE_OPTIONS
 
 const search = ref(String(route.query.search ?? ''))
 const status = ref(String(route.query.status ?? ''))
-const type = ref(String(route.query.type ?? ''))
+const type = ref<LeaveType | ''>((route.query.type as LeaveType | undefined) ?? '')
 
 const hasActiveFilters = computed(() => !!search.value || !!status.value || !!type.value)
 

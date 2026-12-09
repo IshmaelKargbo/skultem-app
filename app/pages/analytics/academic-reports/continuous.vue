@@ -55,7 +55,7 @@
                 <div class="flex items-center gap-3 text-xs text-muted">
                   <span>CA <span class="font-semibold text-highlighted">{{ s.caAverage ?? '-' }}{{ s.caAverage != null ? '%' : '' }}</span></span>
                   <span>Test <span class="font-semibold text-highlighted">{{ s.formalScore ?? '-' }}{{ s.formalScore != null ? '%' : '' }}</span></span>
-                  <span>{{ s.recordings.map(v => v ?? '-').join(' · ') }}</span>
+                  <span>{{ s.recordings.map((v: number | null) => v ?? '-').join(' · ') }}</span>
                 </div>
               </div>
               <div class="mt-1.5 flex flex-wrap gap-2">

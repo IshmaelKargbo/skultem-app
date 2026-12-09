@@ -2,7 +2,7 @@
   <div class="flex items-center gap-3 min-w-0">
     <UAvatar
       size="lg"
-      :src="photo"
+      :src="photo ?? undefined"
       :alt="displayName"
       loading="lazy"
       class="bg-white ring-1 ring-gray-200 dark:ring-gray-700 shrink-0"

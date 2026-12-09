@@ -74,6 +74,6 @@ export type ReportFilters = {
 export type ReportDetailField = {
   label: string
   value: string | number | null | undefined
-  color?: 'success' | 'error' | 'warning' | 'info' | 'neutral'
+  color?: UiColor
   badge?: boolean
 }

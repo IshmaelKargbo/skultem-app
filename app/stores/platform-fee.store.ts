@@ -1,5 +1,8 @@
 import { defineStore } from 'pinia'
 
+// Only the latest summary request is kept when filters change quickly.
+let reportRequest = 0
+
 export const usePlatformFeeStore = defineStore('platform-fee', {
   state: () => ({
     report: null as PlatformFeeReport | null,
@@ -10,12 +13,14 @@ export const usePlatformFeeStore = defineStore('platform-fee', {
   }),
 
   actions: {
-    async fetchReport() {
+    async fetchReport(filters: { search?: string, classId?: string, type?: string, termId?: string } = {}) {
+      const mine = ++reportRequest
       this.loadingReport = true
       try {
-        this.report = (await FeeApi().getPlatformFeeReport()) ?? null
+        const res = (await FeeApi().getPlatformFeeReport(filters)) ?? null
+        if (mine === reportRequest) this.report = res
       } finally {
-        this.loadingReport = false
+        if (mine === reportRequest) this.loadingReport = false
       }
     },
     async fetchEntries(page: number = 1, size: number = 10, filters: LedgerFilters = {}) {

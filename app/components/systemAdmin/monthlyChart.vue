@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 // A small month-by-month column chart for the system admin dashboard.
 const { labels, series, height = 240 } = defineProps<{
   labels: string[]
@@ -8,7 +9,7 @@ const { labels, series, height = 240 } = defineProps<{
 
 const ApexChart = defineAsyncComponent(() => import('vue3-apexcharts'))
 
-const options = computed(() => ({
+const options = computed<ApexOptions>(() => ({
   chart: { toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
   colors: series.map(s => s.color),
   plotOptions: { bar: { columnWidth: series.length > 1 ? '60%' : '45%', borderRadius: 4 } },

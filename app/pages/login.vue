@@ -19,12 +19,9 @@
         <div class="flex-1 min-h-0 flex flex-col justify-center">
           <UCarousel v-slot="{ item }" :items="slides" :ui="{
             item: 'basis-full',
-            indicators: {
-              wrapper: 'absolute bottom-0 left-0 right-0 flex justify-start gap-2',
-              inactive: 'w-2 h-2 bg-white/20 hover:bg-white/40 rounded-full transition-all duration-300',
-              active: 'w-8 h-2 bg-primary rounded-full'
-            }
-          }" indicators :autoplay="{ interval: 5000 }" class="w-full">
+            dots: 'absolute bottom-0 left-0 right-0 flex justify-start gap-2',
+            dot: 'w-2 h-2 bg-white/20 hover:bg-white/40 rounded-full transition-all duration-300 data-[state=active]:w-8 data-[state=active]:bg-primary'
+          }" dots :autoplay="{ delay: 5000 }" class="w-full">
             <div class="flex flex-col justify-center h-full max-w-lg pb-10 space-y-5">
 
               <!-- Badge -->

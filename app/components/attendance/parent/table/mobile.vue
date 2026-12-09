@@ -3,7 +3,7 @@ const store = useReportStore()
 const { attendances: data, loading, meta } = storeToRefs(store)
 const page = ref(1)
 
-const parseStateColor: Record<string, string> = {
+const parseStateColor: Record<string, UiColor> = {
     Present: 'success',
     Absent: 'error',
     Excused: 'info',

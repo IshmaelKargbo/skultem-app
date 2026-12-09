@@ -74,7 +74,7 @@
 
             <template v-if="item.subNavs" #subNav="{ subNavs, isActiveSub }">
               <div class="flex flex-col space-y-1">
-                <NuxtLink v-for="nav in subNavs.filter((n: SubNavItem) => !n.roles || can(n.roles))" :key="nav.to"
+                <NuxtLink v-for="nav in subNavs.filter(n => !n.roles || can(n.roles))" :key="nav.to"
                   :to="nav.to" :exact="nav.exact"
                   class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-500/10"
                   :class="isActiveSub(nav)
@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import type { MenuSection, SubNavItem } from '~/composables/useMenu'
+import type { MenuSection } from '~/composables/useMenu'
 
 const { school, hydrateFromCache } = useSchoolInfo()
 hydrateFromCache()

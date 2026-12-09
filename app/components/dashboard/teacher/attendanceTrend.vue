@@ -15,6 +15,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const store = useWidgetStore()
 const ApexChart = defineAsyncComponent(() => import("vue3-apexcharts"))
 
@@ -44,7 +45,7 @@ function sectionTermFilters(s: TeacherSubject | undefined, term: Term | undefine
 }
 
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: "attendance-trend",
     toolbar: { show: false },

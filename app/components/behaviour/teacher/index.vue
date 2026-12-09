@@ -34,7 +34,7 @@ const state = reactive({
 
 watch(classes, (val) => {
     if (val.length && !state.id) {
-        state.id = val[0].value
+        state.id = val[0]!.value
     }
 }, { immediate: true })
 

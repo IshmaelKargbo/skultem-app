@@ -110,7 +110,6 @@
 <script setup lang="ts">
 import * as yup from "yup";
 import { reactive, ref, computed, onMounted } from "vue";
-import type { FormSubmitEvent } from "#ui/types";
 
 const props = defineProps<{ classId: string; hideTrigger?: boolean }>();
 const emit = defineEmits<{ updated: [] }>();
@@ -188,7 +187,7 @@ const openEdit = async () => {
   }
 };
 
-const onSubmit = async (event: FormSubmitEvent<ClassEditForm>) => {
+const onSubmit = async () => {
   isLoading.value = true;
   try {
     await store.update(props.classId, {

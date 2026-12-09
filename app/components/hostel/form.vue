@@ -14,7 +14,7 @@ const formRef = ref()
 function defaultState() {
   return {
     name: record?.name || '',
-    type: record?.type || '' as HostelType | '',
+    type: (record?.type || undefined) as HostelType | undefined,
     capacity: record?.capacity ?? 1,
     rooms: record?.rooms ?? 1,
     supervisor: record?.supervisor || ''

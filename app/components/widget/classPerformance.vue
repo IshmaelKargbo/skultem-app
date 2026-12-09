@@ -8,6 +8,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { ref, computed, onMounted, defineAsyncComponent } from "vue"
 
 const store = useWidgetStore()
@@ -21,7 +22,7 @@ const chartSeries = ref<any[]>([])
 
 const term = ref<Term | undefined>()
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: "class-performance",
     toolbar: { show: false }

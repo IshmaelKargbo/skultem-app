@@ -36,6 +36,11 @@
             <template #type-cell="{ row }">
                 <UBadge variant="subtle" :color="typeColor[row.original.type]" :label="typeLabel[row.original.type] ?? row.original.type" />
             </template>
+            <template #student-cell="{ row }">
+                <NuxtLink v-if="row.original.studentId" :to="`/students/${row.original.studentId}/fee-structure`"
+                    class="hover:text-primary hover:underline">{{ row.original.student }}</NuxtLink>
+                <span v-else>{{ row.original.student }}</span>
+            </template>
             <template #debit-cell="{ row }">
                 <p class="text-error font-semibold">{{ row.original.debit ? format(row.original.debit) : '-' }}</p>
             </template>
@@ -59,7 +64,7 @@
             </template>
 
             <template v-else-if="records.length">
-                <div v-for="(item, index) in records" :key="`${item.date}-${item.student}-${index}`"
+                <div v-for="(item, index) in records" :key="item.id || `${item.date}-${item.student}-${index}`"
                     class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 last:border-0">
                     <div class="min-w-0 space-y-1">
                         <h3 class="truncate text-sm font-semibold text-highlighted">{{ item.student || 'No Student' }}</h3>

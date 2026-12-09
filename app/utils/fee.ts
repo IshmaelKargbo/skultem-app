@@ -88,6 +88,21 @@ export type InstallmentStatus = {
     state: 'PAID' | 'PARTIAL' | 'DUE' | 'OVERDUE'
 }
 
+// One fee a student still owes on, from /report/finance/outstanding/list (backend OutstandingBalanceDTO).
+export type OutstandingBalance = {
+    feeId: string
+    feeName: string
+    total: number
+    paid: number
+    outstanding: number
+    discount: number
+    dueDate: string | null
+    status: string
+    term: string | null
+    allowInstallment: boolean
+    installments: InstallmentStatus[]
+}
+
 // A named type, not an inline one: Nuxt's auto-import scanner misreads "export const X: Record<..., { a, b }>" as
 // exports named a and b, which breaks every page.
 type InstallmentStateStyle = { label: string, color: 'success' | 'info' | 'neutral' | 'error' }
@@ -105,7 +120,7 @@ export function toInstallmentPayload(rows: InstallmentRow[]) {
 }
 
 // The plan must add up to the fee - checked before saving so the form can say so.
-export function installmentPlanProblem(rows: InstallmentRow[], amount: number | null) {
+export function installmentPlanProblem(rows: InstallmentRow[], amount: number | null | undefined) {
     if (!rows.length) return null
     if (rows.length < 2) return 'An installment plan needs at least two parts.'
     if (rows.some(r => !r.amount || r.amount <= 0)) return 'Give every installment an amount.'

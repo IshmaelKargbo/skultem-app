@@ -18,7 +18,7 @@ const columns = [
     }
 ]
 
-const parseStateColor: Record<string, string> = {
+const parseStateColor: Record<string, UiColor> = {
     Present: 'success',
     Absent: 'error',
     Excused: 'info',

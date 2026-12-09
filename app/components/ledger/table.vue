@@ -50,15 +50,19 @@ const columns = [
 ]
 
 const parseType: Record<string, string> = {
-  "FEE_ASSINMENT": "Fee Assignment",
+  "FEE_ASSINMENT": "Fee Charged",
   "DISCOUNT": "Discount",
   "PAYMENT": "Payment",
+  "REFUND": "Refund",
+  "ADJUSTMENT": "Adjustment",
 }
 
-const parseTypeColor: Record<string, string> = {
+const parseTypeColor: Record<string, UiColor> = {
   "FEE_ASSINMENT": "neutral",
   "DISCOUNT": "info",
   "PAYMENT": "success",
+  "REFUND": "warning",
+  "ADJUSTMENT": "warning",
 }
 
 // --- Filters: the same search + select row as the Students and Teachers lists ---------------------
@@ -201,8 +205,13 @@ onMounted(() => {
         <template #credit-footer>
           <p class="text-success font-semibold">{{ format(total.totalCredit || 0) }}</p>
         </template>
+        <template #student-cell="{ row }">
+          <NuxtLink v-if="row.original.studentId" :to="`/students/${row.original.studentId}/fee-structure`"
+            class="hover:text-primary hover:underline">{{ row.original.student }}</NuxtLink>
+          <span v-else>{{ row.original.student }}</span>
+        </template>
         <template #type-cell="{ row }">
-          <UBadge variant="subtle" :color="parseTypeColor[row.original.type]" :label="parseType[row.original.type]" />
+          <UBadge variant="subtle" :color="(parseTypeColor[row.original.type] as any) || 'neutral'" :label="parseType[row.original.type] || clean(row.original.type)" />
         </template>
         <template #date-footer>
           <p>Total</p>
@@ -235,7 +244,7 @@ onMounted(() => {
 
         <!-- Records -->
         <template v-else-if="data?.length">
-          <div v-for="item in data" :key="`${item.date}-${item.student}-${item.type}`"
+          <div v-for="(item, i) in data" :key="item.id || `${item.date}-${item.student}-${item.type}-${i}`"
             class="overflow-hidden border-b border-gray-200 px-4 py-3 last:border-0">
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0 space-y-1">
@@ -259,7 +268,7 @@ onMounted(() => {
                     {{ item.credit ? '+' : '-' }}{{ format(item.credit || item.debit || 0) }}
                   </p>
 
-                  <UBadge size="xs" variant="soft" :label="parseType[item.type]" :color="parseTypeColor[item.type]" />
+                  <UBadge size="xs" variant="soft" :label="parseType[item.type] || clean(item.type)" :color="(parseTypeColor[item.type] as any) || 'neutral'" />
                 </div>
               </div>
             </div>

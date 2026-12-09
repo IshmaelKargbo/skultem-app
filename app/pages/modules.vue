@@ -57,7 +57,7 @@
 
         <!-- Modules, by category -->
         <section data-guide="mod-list" v-for="group in groups" :key="group.category" class="space-y-3">
-          <SectionHeader :icon="CATEGORY_ICON[group.category] ?? 'i-lucide-blocks'" :label="group.label" />
+          <SectionHeader :icon="MODULE_CATEGORY_ICON[group.category] ?? 'i-lucide-blocks'" :label="group.label" />
 
           <div class="grid gap-4 md:grid-cols-2">
             <UCard v-for="module in group.modules" :id="`module-${module.key}`" :key="module.key"

@@ -67,7 +67,7 @@
     </UCard>
 
     <!-- Crop Modal -->
-    <UModal v-model:open="cropModalOpen" title="Crop Student Photo" :ui="{ width: 'max-w-lg' }">
+    <UModal v-model:open="cropModalOpen" title="Crop Student Photo" :ui="{ content: 'max-w-lg' }">
         <template #body>
             <div class="space-y-4 p-1">
                 <!-- Preview inside modal — full image visible, crop frame is the container -->

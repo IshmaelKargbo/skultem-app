@@ -107,7 +107,7 @@
               <div class="flex space-x-3 items-center">
                 <div>
                   <UAvatar
-                    :src="row.original.student.photo"
+                    :src="row.original.photo"
                     :alt="row.original.student"
                     loading="lazy"
                   />
@@ -123,9 +123,9 @@
             <template #paymentMethod-cell="{ row }">
               <UBadge
                 variant="outline"
-                :color="paymentMethods[row.original.paymentMethod].color"
-                :label="` - ${paymentMethods[row.original.paymentMethod].label}`"
-                :icon="paymentMethods[row.original.paymentMethod].icon"
+                :color="paymentMethods[row.original.paymentMethod]?.color"
+                :label="` - ${paymentMethods[row.original.paymentMethod]?.label ?? row.original.paymentMethod}`"
+                :icon="paymentMethods[row.original.paymentMethod]?.icon"
               />
             </template>
             <template #amount-cell="{ row }">

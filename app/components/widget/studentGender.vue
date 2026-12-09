@@ -16,6 +16,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const store = useWidgetStore()
 const ApexChart = defineAsyncComponent(() => import('vue3-apexcharts'))
 
@@ -24,7 +25,7 @@ const isReady = ref(false)
 const labels = ref<string[]>([])
 const chartSeries = ref<number[]>([])
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
     chart: {
         id: 'student-gender',
         toolbar: { show: false }

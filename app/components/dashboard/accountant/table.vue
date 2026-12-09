@@ -90,9 +90,9 @@ defineExpose({
       </template>
 
       <template #paymentMethod-cell="{ row }">
-        <UBadge variant="subtle" :color="paymentMethods[row.original.paymentMethod].color"
-          :label="paymentMethods[row.original.paymentMethod].label"
-          :icon="paymentMethods[row.original.paymentMethod].icon" />
+        <UBadge variant="subtle" :color="paymentMethods[row.original.paymentMethod]?.color"
+          :label="paymentMethods[row.original.paymentMethod]?.label ?? row.original.paymentMethod"
+          :icon="paymentMethods[row.original.paymentMethod]?.icon" />
       </template>
 
       <template #referenceNo-cell="{ row }">
@@ -145,7 +145,7 @@ defineExpose({
           <div class="flex shrink-0 items-center gap-2">
             <div class="space-y-1 text-right">
               <p class="text-sm font-bold text-success">+ {{ format(record.amount || 0) }}</p>
-              <p class="text-xs text-muted">{{ paymentMethods[record.paymentMethod].label }}</p>
+              <p class="text-xs text-muted">{{ paymentMethods[record.paymentMethod]?.label ?? record.paymentMethod }}</p>
             </div>
             <UButton icon="i-lucide-eye" size="xs" color="neutral" variant="ghost"
               @click="receiptViewer?.view(record.referenceNo)" />

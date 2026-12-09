@@ -12,11 +12,15 @@ export type Meta = {
     totalPages: number;
 }
 
-export function todayISO() {
-    return new Date().toISOString().split('T')[0]
+export function todayISO(): string {
+    return new Date().toISOString().slice(0, 10)
 }
 
 export type StringMap = Record<string, string>
+
+// The colours Nuxt UI components accept (UBadge, UButton, ...).
+export type UiColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
+export type ColorMap = Record<string, UiColor>
 
 export const unitLabelMap: StringMap = {
     PCS: 'Pieces',
@@ -254,7 +258,7 @@ export const nationalities = [
     { label: 'Zimbabwean', value: 'ZIMBABWEAN' }
 ]
 
-export const parseFeeStatusColor: StringMap = {
+export const parseFeeStatusColor: ColorMap = {
     Paid: 'success',
     Pending: 'warning',
     Partial: 'info',
@@ -481,7 +485,10 @@ export const referenceTypeOptions = [
     }
 ]
 
-export const paymentMethods = {
+// Named types, not inline: see the auto-import note above InstallmentStatus in utils/fee.ts.
+type PaymentMethodStyle = { label: string; color: UiColor; icon: string }
+type PaymentMethodStyles = Record<string, PaymentMethodStyle>
+export const paymentMethods: PaymentMethodStyles = {
     BANK: {
         label: 'Bank',
         color: 'success',
@@ -514,7 +521,7 @@ export const parseRole: StringMap = {
     EXAM_OFFICER: 'Exam Officer'
 }
 
-export const parseRoleColor: StringMap = {
+export const parseRoleColor: ColorMap = {
     OWNER: 'success',
     PROPRIETOR: 'primary',
     SUPER_ADMIN: 'warning',
@@ -580,7 +587,7 @@ export function updateQuery(newQuery: Record<string, any>) {
     useRouter().replace({ query: merged });
 }
 
-export const parseGenderColor: StringMap = {
+export const parseGenderColor: ColorMap = {
     MALE: 'success',
     FEMALE: 'info'
 }
@@ -658,7 +665,7 @@ export const parseBehaviourKind: StringMap = {
     'NEUTRAL': 'Neutral'
 }
 
-export const parseBehaviourKindColor: StringMap = {
+export const parseBehaviourKindColor: ColorMap = {
     'POSITIVE': 'success',
     'NEGATIVE': 'error',
     'NEUTRAL': 'neutral'

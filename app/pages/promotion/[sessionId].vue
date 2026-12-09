@@ -204,7 +204,7 @@ onMounted(() => {
 
             <UAlert v-else-if="request?.status === 'APPROVED'" color="success" variant="subtle"
                 icon="i-lucide-check-circle-2" title="Promotion approved"
-                :description="`${request.promotedCount} promoted, ${request.repeatedCount} repeating. Executed ${formatDate(request.executedAt || undefined)}.`" />
+                :description="`${request.promotedCount} promoted, ${request.repeatedCount} repeating. Executed ${formatDate(request.executedAt || '')}.`" />
 
             <UAlert v-else-if="request?.status === 'RETURNED'" color="error" variant="subtle"
                 icon="i-lucide-corner-up-left" title="Returned for changes"
@@ -318,7 +318,7 @@ onMounted(() => {
 
                             <USelectMenu
                                 v-if="isEditable && row.outcome === 'PROMOTE' && roster?.requiresStreamSelection"
-                                v-model="row.targetStreamId" value-key="value" :items="streamOptions"
+                                :model-value="row.targetStreamId ?? undefined" @update:model-value="row.targetStreamId = $event ?? null" value-key="value" :items="streamOptions"
                                 placeholder="Select stream" size="sm" class="w-full sm:w-56 sm:ml-11" />
                             <UBadge v-else-if="row.outcome === 'PROMOTE' && row.targetStreamName" color="neutral"
                                 variant="subtle" class="w-fit sm:ml-11">

@@ -122,11 +122,8 @@
       <UTable class="hidden md:block" :columns="columns" :data="rows" :loading="loading"
         scrollable>
         <template #student-cell="{ row }">
-          <StudentIdentityCell :given-names="row.original.givenNames || row.original.name"
-            :family-name="row.original.familyName || ''" :photo="row.original.photo ||
-              row.original.studentPhoto ||
-              row.original.student?.photo
-              " :subtitle="hasSubmittedAssessments
+          <StudentIdentityCell :given-names="row.original.name"
+            family-name="" :photo="row.original.photo" :subtitle="hasSubmittedAssessments
                 ? `Position: ${rankingMap[row.original.id] || '-'}`
                 : 'Position: N/A'
               " />

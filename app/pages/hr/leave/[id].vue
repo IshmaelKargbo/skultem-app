@@ -201,7 +201,7 @@ const teacherName = computed(() => {
     return `${t.user?.givenNames || ''} ${t.user?.familyName || ''}`.trim()
 })
 
-const leaveTypeLabel = computed(() => LEAVE_TYPE_OPTIONS.find(o => o.value === leave.value?.type)?.label || clean(leave.value?.type))
+const leaveTypeLabel = computed(() => LEAVE_TYPE_OPTIONS.find(o => o.value === leave.value?.type)?.label || clean(leave.value?.type ?? ''))
 
 const statusIcon = computed(() => {
     switch (leave.value?.status) {

@@ -59,7 +59,7 @@ const loading = ref(true)
 const data = ref<any>([])
 const withPlans = computed(() => (data.value as any[]).filter(f => f.installments?.length))
 
-const columns: TableColumn<any> = [
+const columns: TableColumn<any>[] = [
     {
         accessorKey: 'fee',
         header: 'Name'

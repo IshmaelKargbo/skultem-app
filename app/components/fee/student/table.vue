@@ -91,7 +91,7 @@ const parseStatusColor: Record<string, string> = {
   "Pending": "text-muted"
 }
 
-const parseBatchStatusColor: Record<string, string> = {
+const parseBatchStatusColor: Record<string, UiColor> = {
   "Paid": "success",
   "Partial": "warning",
   "Overdue": "error",

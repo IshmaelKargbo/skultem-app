@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { ref, computed, onMounted, defineAsyncComponent } from "vue"
 const { format } = useMoney()
 const store = useWidgetStore()
@@ -24,7 +25,7 @@ const colors = ref<string[]>([])
 const chartSeries = ref<number[]>([])
 
 // Chart configuration
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
     chart: {
         id: "outstanding-fees-class",
         type: "pie",

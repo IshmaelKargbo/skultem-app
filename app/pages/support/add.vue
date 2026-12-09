@@ -75,7 +75,7 @@ definePageMeta({ role: [Role.SYSTEM_ADMIN] })
     <UCard class="max-w-3xl">
       <UForm :state="form" class="grid gap-5 md:grid-cols-2" @submit="save">
         <UFormField label="School" class="md:col-span-2" help="Leave empty for a question that isn't about one school">
-          <USelectMenu v-model="form.schoolId" v-model:search-term="schoolSearch" :items="schools" value-key="value" ignore-filter
+          <USelectMenu :model-value="form.schoolId ?? undefined" @update:model-value="form.schoolId = $event ?? null" v-model:search-term="schoolSearch" :items="schools" value-key="value" ignore-filter
             :loading="schoolsLoading" class="w-full" placeholder="Search schools" icon="i-lucide-school" />
         </UFormField>
         <UFormField label="Who is asking" required :error="shown('requesterName')">
@@ -84,7 +84,7 @@ definePageMeta({ role: [Role.SYSTEM_ADMIN] })
         <UFormField label="Email" :error="shown('email')"><UInput v-model="form.requesterEmail" type="email" class="w-full" icon="i-lucide-mail" /></UFormField>
         <UFormField label="Phone" :error="shown('phone')"><UInput v-model="form.requesterPhone" class="w-full" icon="i-lucide-phone" /></UFormField>
         <UFormField label="Assigned to">
-          <USelect v-model="form.assignedToId" class="w-full" value-key="value" placeholder="Nobody yet" icon="i-lucide-user-check"
+          <USelect :model-value="form.assignedToId ?? undefined" @update:model-value="form.assignedToId = $event ?? null" class="w-full" value-key="value" placeholder="Nobody yet" icon="i-lucide-user-check"
             :items="staff.map(s => ({ label: s.name, value: s.id }))" />
         </UFormField>
         <UFormField label="Category"><USelect v-model="form.category" :items="TICKET_CATEGORIES" value-key="value" class="w-full" /></UFormField>

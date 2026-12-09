@@ -6,23 +6,34 @@ const { records: data, meta, loading } = storeToRefs(store)
 const { format } = useMoney()
 const scrollContainer = inject<Ref<HTMLElement | null>>('scrollContainer')
 
-// How a transaction's direction reads: money in (credit) or out (debit).
-const DIRECTION_STYLES: Record<string, { icon: string, color: 'success' | 'error', sign: string, text: string }> = {
-  CREDIT: { icon: CREDIT_ICON, color: 'success', sign: '+', text: 'text-success' },
-  DEBIT: { icon: DEBIT_ICON, color: 'error', sign: '−', text: 'text-error' },
-}
-
-function directionStyle(direction: string) {
-  return DIRECTION_STYLES[direction] ?? DIRECTION_STYLES.DEBIT!
+// How an entry reads: by what it is, not just debit/credit - a fee charge is a debit on the ledger but no money
+// left the school, and a reversal takes back a payment that was never received.
+type EntryStyle = { icon: string, color: 'success' | 'error' | 'neutral' | 'warning', sign: string, text: string, label: string }
+function directionStyle(direction: string, type?: string): EntryStyle {
+  const credit = direction === 'CREDIT'
+  if (type === 'FEE_ASSIGNMENT') {
+    return { icon: STUDENT_FEES_ICON, color: 'neutral', sign: credit ? '−' : '', text: 'text-muted', label: credit ? 'Charge removed' : 'Fee charged' }
+  }
+  if (type === 'ADJUSTMENT') {
+    return { icon: 'i-lucide-undo-2', color: 'warning', sign: '−', text: 'text-warning', label: 'Payment reversed' }
+  }
+  if (type === 'EXPENSE' || type === 'PAYROLL') {
+    return credit
+      ? { icon: CREDIT_ICON, color: 'success', sign: '+', text: 'text-success', label: 'Correction' }
+      : { icon: DEBIT_ICON, color: 'error', sign: '−', text: 'text-error', label: 'Money out' }
+  }
+  return credit
+    ? { icon: CREDIT_ICON, color: 'success', sign: '+', text: 'text-success', label: 'Money in' }
+    : { icon: DEBIT_ICON, color: 'error', sign: '−', text: 'text-error', label: 'Refund' }
 }
 
 const columns = [
   { accessorKey: 'createdAt', header: 'Date' },
   { accessorKey: 'type', header: 'Type' },
   { accessorKey: 'referenceType', header: 'Reference' },
-  { accessorKey: 'direction', header: 'Direction' },
+  { accessorKey: 'direction', header: 'What It Is' },
   { accessorKey: 'amount', header: 'Amount', meta: { class: { th: 'text-right', td: 'text-right' } } },
-  { accessorKey: 'balance', header: 'Balance', meta: { class: { th: 'text-right', td: 'text-right' } } },
+  { accessorKey: 'balance', header: 'Ledger Balance', meta: { class: { th: 'text-right', td: 'text-right' } } },
 ]
 
 // --- Filters: the same row as the Student Ledger, Students and Teachers lists ---------------------
@@ -147,13 +158,13 @@ onMounted(() => {
         <p class="text-muted">{{ clean(row.original.referenceType) }}</p>
       </template>
       <template #direction-cell="{ row }">
-        <UBadge :icon="directionStyle(row.original.direction).icon"
-          :color="directionStyle(row.original.direction).color" :label="clean(row.original.direction)"
+        <UBadge :icon="directionStyle(row.original.direction, row.original.type).icon"
+          :color="directionStyle(row.original.direction, row.original.type).color" :label="directionStyle(row.original.direction, row.original.type).label"
           variant="subtle" />
       </template>
       <template #amount-cell="{ row }">
-        <p class="font-semibold" :class="directionStyle(row.original.direction).text">
-          {{ directionStyle(row.original.direction).sign }} {{ format(row.original.amount) }}
+        <p class="font-semibold" :class="directionStyle(row.original.direction, row.original.type).text">
+          {{ directionStyle(row.original.direction, row.original.type).sign }} {{ format(row.original.amount) }}
         </p>
       </template>
       <template #balance-cell="{ row }">
@@ -184,15 +195,15 @@ onMounted(() => {
           <div class="min-w-0 space-y-1">
             <p class="truncate text-sm font-semibold text-highlighted">{{ clean(item.type) }}</p>
             <div class="flex items-center gap-2 text-xs text-muted">
-              <p class="truncate">{{ clean(item.referenceType) }}</p>
+              <p class="truncate">{{ directionStyle(item.direction, item.type).label }}</p>
               <p>·</p>
               <p class="shrink-0">{{ formatDate(item.createdAt) }}</p>
             </div>
           </div>
 
           <div class="shrink-0 space-y-1 text-right">
-            <p class="text-sm font-bold" :class="directionStyle(item.direction).text">
-              {{ directionStyle(item.direction).sign }} {{ format(item.amount) }}
+            <p class="text-sm font-bold" :class="directionStyle(item.direction, item.type).text">
+              {{ directionStyle(item.direction, item.type).sign }} {{ format(item.amount) }}
             </p>
             <p class="text-xs text-muted">Balance {{ format(item.balance) }}</p>
           </div>

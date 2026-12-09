@@ -39,7 +39,7 @@ export const ReportApi = () => {
     const blob = await res.blob()
     const disposition = res.headers.get('content-disposition') || ''
     const filename = disposition.includes('filename=')
-      ? disposition.split('filename=')[1].replace(/"/g, '').trim()
+      ? disposition.split('filename=')[1]!.replace(/"/g, '').trim()
       : `report.${params.format || 'csv'}`
 
     return { blob, filename }
@@ -68,7 +68,7 @@ export const ReportApi = () => {
     const blob = await res.blob()
     const disposition = res.headers.get('content-disposition') || ''
     const filename = disposition.includes('filename=')
-      ? disposition.split('filename=')[1].replace(/"/g, '').trim()
+      ? disposition.split('filename=')[1]!.replace(/"/g, '').trim()
       : `report.${params.format || 'csv'}`
 
     return { blob, filename }

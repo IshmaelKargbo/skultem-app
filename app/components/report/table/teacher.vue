@@ -196,7 +196,7 @@ const detailFields = computed<ReportDetailField[]>(() => {
     <ReportDetailModal v-model:open="detailOpen"
       :title="selected ? `${parseTitle[selected.title]} ${selected.user?.givenNames} ${selected.user?.familyName}` : ''"
       :photo="selected?.user?.photo || undefined" icon="i-lucide-user-round"
-      :badge="selected ? { label: parseStaus[selected.status], color: parseStatusColor[selected.status] } : undefined"
+      :badge="selected ? { label: parseStaus[selected.status] ?? selected.status, color: parseStatusColor[selected.status] } : undefined"
       :fields="detailFields" />
   </div>
 </template>

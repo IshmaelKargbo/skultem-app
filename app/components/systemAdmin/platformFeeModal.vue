@@ -22,7 +22,7 @@ const open = computed({
 
 const loading = ref(false)
 const state = reactive({
-  amount: null as number | null,
+  amount: undefined as number | undefined,
   installmentMode: 'BY_TERM' as 'BY_TERM' | 'FULL',
   // Off = equal parts; on = the percent for each term below.
   customSplit: false,
@@ -59,7 +59,7 @@ const current = computed(() => store.feeSettingFor(props.schoolId))
 // setting is independent, so the previous school's value must never leak into this one.
 watch(() => props.open, (value) => {
   if (value) {
-    state.amount = current.value.amount
+    state.amount = current.value.amount ?? undefined
     state.installmentMode = current.value.installmentMode ?? 'BY_TERM'
     state.customSplit = (current.value.termShares?.length ?? 0) > 0
     state.shares = current.value.termShares?.length ? [...current.value.termShares] : [34, 33, 33]

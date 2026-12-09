@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const store = useWidgetStore()
 // rows: subject scores already worked out by the caller (the student performance page's breakdown) - charted as
 // given, so the chart and the breakdown below it always agree. Without it the chart fetches its own.
@@ -38,7 +39,7 @@ const isReady = ref(false)
 const labels = ref<string[]>([])
 const colors = ref<string[]>([])
 const chartSeries = ref<any[]>([])
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: "student-subject-performance",
     toolbar: { show: false },

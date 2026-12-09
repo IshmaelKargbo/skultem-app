@@ -147,7 +147,6 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { FormSubmitEvent } from '#ui/types'
 
 const teacherStore = useTeacherStore()
 const classStore = useClassSessionStore()
@@ -283,9 +282,7 @@ function goTo(i: number) {
 
 watch(step, () => stepperEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 
-async function onSubmit(
-  event: FormSubmitEvent<TeacherForm>
-) {
+async function onSubmit() {
   if (step.value < steps.length - 1) {
     step.value++
     return

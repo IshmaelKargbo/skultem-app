@@ -70,6 +70,16 @@ export const FeeReportApi = () => {
       }
     },
 
+    // Payments reversed as mistakes (who reversed them, when and why). from/to: when they were reversed.
+    getPaymentReversals: async (filters: { from?: string, to?: string, academicYearId?: string, termId?: string, studentId?: string } = {}) => {
+      try {
+        const res = await $api(`/fee/report/payment-reversals${params(filters)}`) as any
+        return (res?.data || []) as any[]
+      } catch (err: any) {
+        useHandleError(err)
+      }
+    },
+
     getPaymentHistory: async (page: number, size: number, filters: PaymentHistoryFilters = {}) => {
       try {
         const res = await $api(`/fee/report/payment-history${params({ page, size, ...filters })}`) as any

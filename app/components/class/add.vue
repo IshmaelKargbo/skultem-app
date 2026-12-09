@@ -178,7 +178,6 @@
 <script setup lang="ts">
 import * as yup from "yup";
 import { reactive, ref, computed, watch, onMounted } from "vue";
-import type { FormSubmitEvent } from "#ui/types";
 
 const store = useClassStore();
 const streamStore = useStreamStore();
@@ -299,7 +298,7 @@ const close = () => {
   showErrors.value = false;
 };
 
-const onSubmit = async (event: FormSubmitEvent<ClassForm>) => {
+const onSubmit = async () => {
   if (isStreamed.value && state.streams.some((id) => !state.streamSections[id]?.length)) {
     showErrors.value = true;
     return;

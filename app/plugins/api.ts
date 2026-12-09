@@ -144,7 +144,6 @@ export default defineNuxtPlugin(() => {
 
       return await rawApi<T>(finalRequest, {
         ...options,
-        _retried: true,
         headers: {
           ...options.headers,
           Authorization: `Bearer ${newToken}`,

@@ -175,7 +175,7 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { FormSubmitEvent, TableColumn } from '#ui/types'
+import type { TableColumn } from '#ui/types'
 
 const view = ref<'table' | 'card'>('table')
 const classStore = useClassSessionStore()
@@ -423,7 +423,7 @@ const schema = yup.object({
   )
 })
 
-async function onSubmit(event: FormSubmitEvent<AttendanceForm>) {
+async function onSubmit() {
   if (!selectedClass.value) return
 
   isLoading.value = true

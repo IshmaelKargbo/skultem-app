@@ -90,7 +90,7 @@ const uiSettings = reactive({ ...store.settings, preset: 'modern' })
 
 watch(() => store.settings, (val) => Object.assign(uiSettings, val), { deep: true })
 
-function updateSettings(newSettings: typeof uiSettings) {
+function updateSettings(newSettings: Partial<typeof uiSettings>) {
   Object.assign(uiSettings, newSettings)
   Object.assign(store.settings, newSettings)
 }

@@ -10,6 +10,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { ref, computed, onMounted, defineAsyncComponent } from "vue"
 
 const store = useWidgetStore()
@@ -18,7 +19,7 @@ const ApexChart = defineAsyncComponent(() => import("vue3-apexcharts"))
 const isReady = ref(false)
 const labels = ref<string[]>([])
 const chartSeries = ref<any[]>([])
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: "subject-performance",
     toolbar: { show: false }

@@ -6,7 +6,7 @@
 
         <client-only v-else>
             <ApexChart
-                :key="isDark"
+                :key="String(isDark)"
                 type="donut"
                 height="380"
                 :options="chartOptions"
@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { defineAsyncComponent, computed, ref, onMounted } from 'vue'
 
 const store = useDashboardStore()
@@ -54,7 +55,7 @@ const totalRevenue = computed(() =>
 /* -------------------------
    Chart Config
 -------------------------- */
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
     theme: {
         mode: isDark.value ? 'dark' : 'light'
     },
@@ -83,7 +84,7 @@ const chartOptions = computed(() => ({
         labels: {
             colors: isDark.value ? '#E5E7EB' : '#374151'
         },
-        markers: { radius: 12 },
+        markers: { shape: 'circle' },
         itemMargin: {
             horizontal: 10,
             vertical: 5

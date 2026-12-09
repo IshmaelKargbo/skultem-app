@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const store = useWidgetStore()
 const { id } = defineProps<{
   id: string
@@ -34,7 +35,7 @@ const labels = ref<string[]>([])
 const colors = ref<string[]>([])
 const chartSeries = ref<any[]>([])
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: "grade-trend",
     toolbar: { show: false }

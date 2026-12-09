@@ -46,15 +46,9 @@
                 <UCard>
                     <WidgetSubjectPerformance />
                 </UCard>
-                <UCard class="lg:col-span-2">
-                    <WidgetFeeCollectionClass />
-                </UCard>
-                <UCard>
-                    <WidgetFeeCollectionSummary />
-                </UCard>
-                <UCard>
-                    <WidgetFeeCategorySummary />
-                </UCard>
+                <WidgetFeeCollectionClass class="lg:col-span-2" />
+                <WidgetFeeCollectionSummary />
+                <WidgetFeeCategorySummary />
             </div>
         </div>
         <div class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">

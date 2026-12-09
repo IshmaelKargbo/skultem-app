@@ -9,11 +9,14 @@
           Export PDF
         </UButton>
         <UButton icon="i-lucide-file-spreadsheet" color="neutral" variant="soft" class="justify-center"
-          :loading="exporting" @click="exportCsv">
+          :disabled="!rows.length" @click="exportCsv">
           Export CSV
         </UButton>
       </div>
     </Heading>
+
+    <UInput v-model="search" :icon="SEARCH_ICON" placeholder="Find a student by name or admission number"
+      class="w-full sm:w-96" />
 
     <FilterBar :model-value="drawerModel" :fields="filterFields" title="Filter student balances"
       description="Narrow by term, class, status, fee type or balance range" @update:model-value="applyDrawer" />
@@ -36,6 +39,7 @@
             <span>Term: {{ termLabel }}</span>
             <span v-if="filters.classSessionId">Class: {{ classLabel }}</span>
             <span v-if="filters.status">Status: {{ parseFeeCollectionStatus[filters.status] }}</span>
+            <span v-if="search.trim()">Search: "{{ search.trim() }}"</span>
           </div>
         </div>
 
@@ -59,19 +63,24 @@
                 <th class="border border-gray-200 p-2.5 text-right font-semibold">Expected</th>
                 <th class="border border-gray-200 p-2.5 text-right font-semibold">Paid</th>
                 <th class="border border-gray-200 p-2.5 text-right font-semibold">Balance</th>
+                <th class="border border-gray-200 p-2.5 text-right font-semibold">Overdue</th>
                 <th class="border border-gray-200 p-2.5 text-center font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(s, i) in rows" :key="s.studentId" :class="s.balance > 0 ? 'bg-red-50' : ''">
+              <tr v-for="(s, i) in rows" :key="s.studentId"
+                :class="s.status === 'NO_PAYMENT' ? 'bg-red-50' : s.status === 'PARTIALLY_PAID' ? 'bg-amber-50' : ''">
                 <td class="border border-gray-200 p-2.5 text-center">{{ i + 1 }}</td>
-                <td class="border border-gray-200 p-2.5">{{ s.studentName }}</td>
+                <td class="border border-gray-200 p-2.5">
+                  <NuxtLink :to="`/students/${s.studentId}/fee-structure`" class="hover:text-primary-600 hover:underline">{{ s.studentName }}</NuxtLink>
+                </td>
                 <td class="border border-gray-200 p-2.5">{{ s.admissionNumber }}</td>
                 <td class="border border-gray-200 p-2.5">{{ s.className }}</td>
                 <td class="border border-gray-200 p-2.5 text-right">{{ format(s.expected) }}</td>
                 <td class="border border-gray-200 p-2.5 text-right">{{ format(s.paid) }}</td>
                 <td class="border border-gray-200 p-2.5 text-right font-semibold"
                   :class="s.balance > 0 ? 'text-red-600' : 'text-gray-700'">{{ format(s.balance) }}</td>
+                <td class="border border-gray-200 p-2.5 text-right" :class="s.overdue > 0 ? 'text-red-600' : 'text-gray-400'">{{ format(s.overdue ?? 0) }}</td>
                 <td class="border border-gray-200 p-2.5 text-center">{{ parseFeeCollectionStatus[s.status] }}</td>
               </tr>
               <tr class="bg-gray-50 font-semibold">
@@ -79,6 +88,7 @@
                 <td class="border border-gray-200 p-2.5 text-right">{{ format(totals.expected) }}</td>
                 <td class="border border-gray-200 p-2.5 text-right">{{ format(totals.paid) }}</td>
                 <td class="border border-gray-200 p-2.5 text-right">{{ format(totals.balance) }}</td>
+                <td class="border border-gray-200 p-2.5 text-right">{{ format(totals.overdue) }}</td>
                 <td class="border border-gray-200 p-2.5" />
               </tr>
             </tbody>
@@ -94,7 +104,7 @@
     <UCard v-else>
       <div class="flex flex-col items-center justify-center py-14 text-center">
         <UIcon name="i-lucide-users" class="mb-3 size-10 text-muted" />
-        <p class="text-sm font-medium text-highlighted">No students found for this filter.</p>
+        <p class="text-sm font-medium text-highlighted">{{ search.trim() ? `No student matches "${search.trim()}".` : 'No students found for this filter.' }}</p>
       </div>
     </UCard>
   </div>
@@ -136,10 +146,16 @@ const statusOptions = [
   { label: 'No Payment', value: 'NO_PAYMENT' },
 ]
 
-const rows = ref<StudentFeeBalance[]>([])
+// Everyone matching the filters; rows = those that also match the search box.
+const all = ref<StudentFeeBalance[]>([])
+const search = ref('')
+const rows = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return all.value
+  return all.value.filter(s => s.studentName.toLowerCase().includes(q) || (s.admissionNumber || '').toLowerCase().includes(q))
+})
 const loading = ref(true)
 const downloading = ref(false)
-const exporting = ref(false)
 const localClassSessions = ref<ClassSession[]>([])
 
 const academicYears = computed(() => academicYearStore.list)
@@ -159,8 +175,9 @@ const termLabel = computed(() => terms.value.find(t => t.value === filters.termI
 const classLabel = computed(() => classSessions.value.find(c => c.value === filters.classSessionId)?.label || '—')
 
 const totals = computed(() => rows.value.reduce(
-  (t, s) => ({ expected: t.expected + s.expected, paid: t.paid + s.paid, balance: t.balance + s.balance }),
-  { expected: 0, paid: 0, balance: 0 }))
+  (t, s) => ({ expected: t.expected + s.expected, paid: t.paid + s.paid, balance: t.balance + s.balance,
+    overdue: t.overdue + (s.overdue ?? 0) }),
+  { expected: 0, paid: 0, balance: 0, overdue: 0 }))
 
 const tiles = computed(() => [
   { label: 'Students', value: String(rows.value.length) },
@@ -174,6 +191,7 @@ const insights = computed(() => {
   const list: { text: string; color: string }[] = []
   const owing = rows.value.filter(s => s.balance > 0)
   const none = rows.value.filter(s => s.status === 'NO_PAYMENT')
+  const part = rows.value.filter(s => s.status === 'PARTIALLY_PAID')
   if (!rows.value.length) return list
 
   if (owing.length) {
@@ -187,8 +205,15 @@ const insights = computed(() => {
   }
   if (none.length) {
     list.push({
-      text: `${none.length} student${none.length === 1 ? ' has' : 's have'} made no payment at all yet.`,
+      text: `${none.length} student${none.length === 1 ? ' has' : 's have'} made no payment at all yet (red rows).`,
       color: 'error',
+    })
+  }
+  if (part.length) {
+    const left = part.reduce((n, s) => n + s.balance, 0)
+    list.push({
+      text: `${part.length} student${part.length === 1 ? ' has' : 's have'} paid part of their fees and still owe ${format(left)} between them (amber rows).`,
+      color: 'warning',
     })
   }
   return list
@@ -214,11 +239,13 @@ const filterFields = computed(() => [
 ])
 
 // A report lists everyone matching the filters, so every page is fetched rather than paging on screen.
+let request = 0
 async function loadReport() {
+  const mine = ++request
   loading.value = true
   try {
     const [sortField, sortDirection] = sortBy.value.split(':')
-    const all: StudentFeeBalance[] = []
+    const found: StudentFeeBalance[] = []
     for (let p = 1; ; p++) {
       const res = await FeeReportApi().getStudentBalances(p, 500, {
         academicYearId: filters.academicYearId || undefined,
@@ -231,15 +258,16 @@ async function loadReport() {
         sortBy: sortField,
         direction: sortDirection,
       })
-      if (!res) break
-      all.push(...res.data)
+      if (!res || mine !== request) break
+      found.push(...res.data)
       if (p >= (res.meta?.totalPages ?? 1) || !res.data.length) break
     }
-    rows.value = all
+    // A newer filter change may have started meanwhile: only the latest result is shown.
+    if (mine === request) all.value = found
   } catch (err: any) {
-    toastError(err?.message || 'Failed to load student balances')
+    if (mine === request) toastError(err?.message || 'Failed to load student balances')
   } finally {
-    loading.value = false
+    if (mine === request) loading.value = false
   }
 }
 
@@ -264,27 +292,29 @@ async function downloadPdf() {
   }
 }
 
-async function exportCsv() {
-  exporting.value = true
-  try {
-    const { blob, filename } = await ReportApi().exportStudentFeeBalances('csv', {
-      academicYearId: filters.academicYearId || undefined,
-      termId: filters.termId || undefined,
-      classSessionId: filters.classSessionId || undefined,
-      status: filters.status || undefined,
-      feeCategoryId: filters.feeCategoryId || undefined,
-    })
-    downloadBlob(blob, filename)
-    success('Report downloaded')
-  } catch (err: any) {
-    toastError(err?.message || 'Failed to export report')
-  } finally {
-    exporting.value = false
-  }
+// The list on screen as a spreadsheet: the same filters, search, balance range and order.
+function exportCsv() {
+  downloadCsv(`student-fee-balances-${termLabel.value}`.replace(/[^a-z0-9-_]/gi, '-'),
+    ['Student', 'Admission No.', 'Class', 'Expected', 'Paid', 'Balance', 'Overdue', 'Status'],
+    [...rows.value.map(s => [s.studentName, s.admissionNumber || '', s.className || '', s.expected, s.paid, s.balance,
+      s.overdue ?? 0, parseFeeCollectionStatus[s.status] || s.status]),
+    ['Total', '', '', totals.value.expected, totals.value.paid, totals.value.balance, totals.value.overdue, '']])
+  success('Report downloaded')
 }
 
 watch([() => filters.termId, () => filters.classSessionId, () => filters.status, () => filters.feeCategoryId,
   () => filters.balanceMin, () => filters.balanceMax, sortBy], loadReport)
+
+// The year picked at the top of the app: follow it, starting the term and class again (they belong to a year).
+watch(() => academicYearStore.viewingYearId, async (id) => {
+  if (!id || id === filters.academicYearId) return
+  filters.academicYearId = id
+  filters.classSessionId = ''
+  await termStore.fetchAll(1, 100)
+  await loadClasses()
+  if (filters.termId) filters.termId = ''
+  else await loadReport()
+})
 
 onMounted(async () => {
   loadLogo() // not awaited - fetches in the background, doesn't block the report's own data

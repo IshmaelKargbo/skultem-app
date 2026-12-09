@@ -9,7 +9,7 @@ const { open, title, subtitle, fields, badge } = defineProps<{
   subtitle?: string
   icon?: string
   photo?: string
-  badge?: { label: string; color?: 'success' | 'error' | 'warning' | 'info' | 'neutral' }
+  badge?: { label: string; color?: UiColor }
   fields: ReportDetailField[]
 }>()
 

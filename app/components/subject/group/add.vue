@@ -125,7 +125,6 @@
 <script setup lang="ts">
 import * as yup from "yup";
 import { reactive, ref, onMounted } from "vue";
-import type { FormSubmitEvent } from "#ui/types";
 
 const store = useSubjectGroupStore();
 const emit = defineEmits<{ saved: [] }>();
@@ -168,7 +167,7 @@ type SubjectGroupForm = {
   level: string;
   classId: string;
   streamId: string;
-  totalSelection: number | null;
+  totalSelection: number | undefined;
 };
 
 const state = reactive<SubjectGroupForm>({
@@ -176,7 +175,7 @@ const state = reactive<SubjectGroupForm>({
   level: "",
   streamId: "",
   classId: "",
-  totalSelection: null,
+  totalSelection: undefined,
 });
 
 const schema = yup.object({
@@ -212,7 +211,7 @@ const close = () => {
     level: "",
     classId: "",
     streamId: "",
-    totalSelection: null,
+    totalSelection: undefined,
   });
 };
 
@@ -223,7 +222,7 @@ watch(() => state.level, () => {
   state.streamId = "";
 });
 
-const onSubmit = async (event: FormSubmitEvent<SubjectGroupForm>) => {
+const onSubmit = async () => {
   isLoading.value = true;
   try {
     await schema.validate(state, { abortEarly: false });

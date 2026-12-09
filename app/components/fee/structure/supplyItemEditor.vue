@@ -52,7 +52,7 @@ function updateRow(key: string, patch: Partial<SupplyItemRow>) {
                     @update:model-value="(v: string) => updateRow(row.key, { materialId: v })" />
 
                 <UInput :model-value="row.quantity" type="number" min="1" class="w-full sm:w-28"
-                    placeholder="Quantity" @update:model-value="(v: string) => updateRow(row.key, { quantity: Number(v) || 1 })" />
+                    placeholder="Quantity" @update:model-value="(v: string | number) => updateRow(row.key, { quantity: Number(v) || 1 })" />
 
                 <UButton icon="i-lucide-trash-2" size="sm" variant="ghost" color="error" class="justify-self-end"
                     @click="removeRow(row.key)" />

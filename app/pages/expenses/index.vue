@@ -4,9 +4,7 @@
         <GuideBar topic="finance-expenses" />
         <div data-guide="fin-expense-summary"><ExpensesReport ref="reportRef" /></div>
         <div data-guide="fin-expense-list"><ExpensesTable @refresh="refreshReport" /></div>
-        <UCard data-guide="fin-expense-category">
-            <WidgetExpenseCategory ref="categoryRef" />
-        </UCard>
+        <WidgetExpenseCategory data-guide="fin-expense-category" ref="categoryRef" />
     </div>
 </template>
 

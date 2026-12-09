@@ -1,176 +1,33 @@
 <template>
-  <div>
-    <div v-if="!isReady" class="skeleton-loader">Loading Expenses by Category...</div>
-    <div v-else-if="!labels.length" class="empty-state">
-      <UIcon name="i-lucide-bar-chart-3" class="text-4xl text-muted" />
-      <p class="mt-2 text-sm text-muted">No expense data for this period yet.</p>
-    </div>
-
-    <client-only v-else>
-      <ChartScroll>
-        <ApexChart type="bar" height="350" :options="chartOptions" :series="chartSeries" />
-      </ChartScroll>
-    </client-only>
-  </div>
+  <ReportFinanceChart :title="title || 'Expenses by Category'" :subtitle="subtitle" :loading="!data || loading"
+    :empty="!data?.expensesByCategory.length" empty-text="No expenses recorded this academic year."
+    :series="[{ name: 'Spent', data: (data?.expensesByCategory ?? []).map(c => c.amount) }]" :options="options"
+    :height="Math.max(280, (data?.expensesByCategory.length ?? 0) * 36 + 80)" />
 </template>
 
 <script setup lang="ts">
+// Expenses recorded this academic year, by category - the same figures as the Reports section.
+const { title } = defineProps<{ title?: string }>()
 const { format } = useMoney()
-const store = useWidgetStore()
+const { data, loading, load } = useFinancialOverview()
 
-const { title, dateFilter } = defineProps<{
-  title?: string
-  dateFilter?: any
-}>()
+const subtitle = computed(() => data.value
+  ? `${data.value.academicYearName}: ${format(data.value.summary.expenses)} in ${(data.value.expensesByCategory ?? []).reduce((n, c) => n + c.count, 0)} entries`
+  : undefined)
 
-const ApexChart = defineAsyncComponent(() => import("vue3-apexcharts"))
-
-const isReady = ref(false)
-const labels = ref<string[]>([])
-const chartSeries = ref<any[]>([])
-const colors = ref<string[]>([])
-
-const chartOptions = computed(() => ({
-  chart: {
-    id: "expenses-by-category",
-    toolbar: { show: false },
-  },
-
-  title: {
-    text: title || "Expenses by Category",
-    align: "left",
-    style: { fontWeight: "600" },
-  },
-
-  xaxis: {
-    categories: labels.value,
-  },
-
-  plotOptions: {
-    bar: {
-      horizontal: true,
-      borderRadius: 6,
-      barHeight: "55%",
-      distributed: true
-    }
-  },
-
-  grid: {
-    borderColor: "var(--app-border)",
-    strokeDashArray: 4,
-  },
-  colors: colors.value,
-
-  dataLabels: {
-    enabled: true,
-    formatter: (val: number) => format(val),
-    style: {
-      fontSize: "11px",
-    },
-  },
-
-  tooltip: {
-    y: {
-      formatter: (val: number) => format(val),
-    },
-  },
-
-  legend: {
-    show: false,
-  },
+const options = computed(() => ({
+  colors: ['#dc2626'],
+  plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: '55%' } },
+  xaxis: { categories: (data.value?.expensesByCategory ?? []).map(c => c.category), labels: { formatter: (v: number) => format(v) } },
+  tooltip: { y: { formatter: (v: number) => format(v) } },
+  legend: { show: false }
 }))
 
+// The Expenses page calls this after an expense is added or changed.
 async function fetchRecord() {
-  isReady.value = false
-
-  const res = await store.runAnalytic({
-    entity: "expenses",
-    title: title || "Expenses by Category",
-    filters: dateFilter ? [dateFilter] : [],
-    metrics: [
-      {
-        field: "amount",
-        aggregation: "sum",
-        name: "Total",
-        tags: {
-          groupBy: "category",
-        },
-      },
-    ],
-    chartType: "bar",
-  })
-
-  const widget = res?.data ?? res
-  if (!widget) return
-
-  if (Array.isArray(widget)) {
-    labels.value = widget.map((r: any) => r.category)
-    colors.value = generateColors(labels.value.length)
-    chartSeries.value = [
-      {
-        name: "Expenses",
-        data: widget.map((r: any) => Number(r.Total ?? 0)),
-      },
-    ]
-  } else {
-    labels.value = widget.labels
-
-    const dataset = widget.datasets?.[0]
-
-    chartSeries.value = [
-      {
-        name: dataset?.label ?? "Expenses",
-        data: dataset?.data ?? [],
-      },
-    ]
-  }
-
-  isReady.value = true
+  await load(true)
 }
+defineExpose({ fetchRecord })
 
-
-defineExpose({
-  fetchRecord
-})
-
-watch(() => dateFilter, fetchRecord)
-
-onMounted(async () => {
-  await fetchRecord()
-})
+onMounted(() => load())
 </script>
-
-<style scoped>
-.skeleton-loader {
-  height: 350px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--app-text-soft);
-  font-weight: 500;
-  background: var(--app-border);
-  border-radius: 0.5rem;
-  animation: pulse 1.5s infinite;
-}
-
-.empty-state {
-  height: 350px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.4;
-  }
-}
-</style>

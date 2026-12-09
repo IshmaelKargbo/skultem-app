@@ -7,8 +7,10 @@ export type AttendanceRecord = {
 }
 
 export type Attendance = {
+    id: string
     studentId: string
     student: string
+    photo?: string | null
     state: string
     clazz: string
     date: string

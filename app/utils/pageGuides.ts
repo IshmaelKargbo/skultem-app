@@ -467,33 +467,34 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
         title: 'Revenue analysis',
         steps: [
             { title: 'Financial reports', body: 'See where the school\'s money comes from and goes. Start here with revenue.' },
-            { target: 'fr-downloads', title: 'Download reports', body: 'Revenue by class, revenue by term, outstanding fees, and profit and loss - each saves as a spreadsheet (CSV).' },
+            { target: 'fr-downloads', title: 'Download', body: 'Fees by class or term, outstanding fees, profit and loss by month and expenses by category - the figures on screen, as a spreadsheet (CSV).' },
             { target: 'fr-tabs', title: 'The reports', body: 'Revenue, outstanding fees, expenses, payment history, and profit and loss.' },
-            { target: 'fr-revenue-class', title: 'Revenue by class', body: 'Fees paid, partly paid and unpaid in each class.' },
-            { target: 'fr-revenue-trend', title: 'Month by month', body: 'Money in against money out each month.' },
+            { target: 'fr-revenue-class', title: 'Fees by class', body: 'What each class has paid and still owes, net of discounts - most owed first.' },
+            { target: 'fr-filters', title: 'Term', body: 'The whole year, or one term. The year is the one picked at the top of the app.' },
+            { target: 'fr-revenue-trend', title: 'Money in by month', body: 'School fees and material sales received each month.' },
         ],
     },
     'fin-report-outstanding': {
         title: 'Outstanding fees',
         steps: [
-            { target: 'fr-downloads', title: 'Download reports', body: 'Revenue by class, revenue by term, outstanding fees, and profit and loss - each saves as a spreadsheet (CSV).' },
+            { target: 'fr-downloads', title: 'Download', body: 'Fees by class or term, outstanding fees, profit and loss by month and expenses by category - the figures on screen, as a spreadsheet (CSV).' },
             { target: 'fr-tabs', title: 'The reports', body: 'Revenue, outstanding fees, expenses, payment history, and profit and loss.' },
-            { target: 'fr-outstanding-chart', title: 'Who still owes', body: 'Unpaid and partly paid fees in each class. The tallest bars need following up first.' },
+            { target: 'fr-outstanding-chart', title: 'Who still owes', body: 'Each class with fees still owed, most first, and how many students owe. Open "See each student" for names.' },
         ],
     },
     'fin-report-expense': {
         title: 'Expense report',
         steps: [
-            { target: 'fr-downloads', title: 'Download reports', body: 'Revenue by class, revenue by term, outstanding fees, and profit and loss - each saves as a spreadsheet (CSV).' },
+            { target: 'fr-downloads', title: 'Download', body: 'Fees by class or term, outstanding fees, profit and loss by month and expenses by category - the figures on screen, as a spreadsheet (CSV).' },
             { target: 'fr-tabs', title: 'The reports', body: 'Revenue, outstanding fees, expenses, payment history, and profit and loss.' },
-            { target: 'fr-expense-chart', title: 'Spending by category', body: 'How much went on each expense category.' },
+            { target: 'fr-expense-chart', title: 'Spending by category', body: 'How much went on each expense category. Payroll is shown separately.' },
         ],
     },
     'fin-report-history': {
         title: 'Payment history',
         steps: [
             { target: 'fr-filters', title: 'Filter', body: 'Narrow the payments by date, method or other fields, then apply.' },
-            { target: 'fr-downloads', title: 'Download reports', body: 'Revenue by class, revenue by term, outstanding fees, and profit and loss - each saves as a spreadsheet (CSV).' },
+            { target: 'fr-downloads', title: 'Download', body: 'Fees by class or term, outstanding fees, profit and loss by month and expenses by category - the figures on screen, as a spreadsheet (CSV).' },
             { target: 'fr-tabs', title: 'The reports', body: 'Revenue, outstanding fees, expenses, payment history, and profit and loss.' },
             { target: 'fr-history-list', title: 'Every payment', body: 'Date, student, fee, term, amount, method and reference for each payment received.' },
         ],
@@ -501,10 +502,10 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
     'fin-report-profit-loss': {
         title: 'Profit & loss',
         steps: [
-            { target: 'fr-downloads', title: 'Download reports', body: 'Revenue by class, revenue by term, outstanding fees, and profit and loss - each saves as a spreadsheet (CSV).' },
+            { target: 'fr-downloads', title: 'Download', body: 'Fees by class or term, outstanding fees, profit and loss by month and expenses by category - the figures on screen, as a spreadsheet (CSV).' },
             { target: 'fr-tabs', title: 'The reports', body: 'Revenue, outstanding fees, expenses, payment history, and profit and loss.' },
-            { target: 'fr-pl-totals', title: 'The bottom line', body: 'All money in, all money out, and what is left.' },
-            { target: 'fr-pl-chart', title: 'By month', body: 'Revenue, expenses and profit for each month.' },
+            { target: 'fr-pl-totals', title: 'The bottom line', body: 'Fees received and sales, less expenses and payroll. Fees still owed are not counted until paid.' },
+            { target: 'fr-pl-chart', title: 'By month', body: 'Money in, money out and what was left each month.' },
         ],
     },
     'admin-dashboard': {

@@ -51,7 +51,7 @@ type SupplyItemRow = { key: string, materialId: string, quantity: number };
 type FeeStructureForm = {
   termId: string;
   feeCategory: string;
-  amount: number | null;
+  amount: number | undefined;
   dueDate: string;
   allowInstallment: boolean;
   installments: InstallmentRow[];
@@ -66,7 +66,7 @@ type FeeStructureForm = {
 const state = reactive<FeeStructureForm>({
   termId: "",
   feeCategory: "",
-  amount: null,
+  amount: undefined,
   dueDate: "",
   allowInstallment: false,
   installments: [],
@@ -338,7 +338,7 @@ definePageMeta({
               </UFormField>
 
               <FeeStructureInstallmentPlan v-if="state.allowInstallment" v-model="state.installments"
-                :amount="state.amount" :term-start="selectedTerm?.startDate" :term-end="selectedTerm?.endDate"
+                :amount="state.amount ?? null" :term-start="selectedTerm?.startDate" :term-end="selectedTerm?.endDate"
                 :year-terms="yearTerms" :disabled="isLoading" />
 
               <!-- Has Supply -->

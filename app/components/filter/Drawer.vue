@@ -12,6 +12,8 @@ export type FilterField = {
   default?: string
   // Not clearable: a choice that always has a value (the sort order).
   required?: boolean
+  // Shown but not used right now (e.g. the term while a date range is set).
+  disabled?: boolean
 }
 
 const props = defineProps<{
@@ -21,7 +23,7 @@ const props = defineProps<{
 }>()
 
 // Only the student field needs the async student lookup.
-const { searchTerm: studentSearchTerm, students: studentOptions, loading: studentsLoading } = useStudentSearch(25, () => props.fields.filter(f => f.type === 'student').map(f => draft[f.key]))
+const { searchTerm: studentSearchTerm, students: studentOptions, loading: studentsLoading } = useStudentSearch(25, () => props.fields.filter(f => f.type === 'student').map(f => draft.value[f.key]))
 
 const model = defineModel<Record<string, string>>({ required: true })
 
@@ -69,7 +71,8 @@ function apply() {
       <div class="grid gap-4 md:grid-cols-3">
         <UFormField v-for="f in fields" :key="f.key" :label="f.label">
           <USelectMenu v-if="f.type === 'select'" v-model="draft[f.key]" value-key="value" label-key="label"
-            :items="f.options ?? []" :placeholder="f.placeholder" :clear="!f.required" class="w-full" />
+            :items="f.options ?? []" :placeholder="f.placeholder" :clear="!f.required" :disabled="f.disabled"
+            class="w-full" />
           <USelectMenu v-else-if="f.type === 'student'" v-model="draft[f.key]"
             v-model:search-term="studentSearchTerm" :items="studentOptions" :loading="studentsLoading" ignore-filter
             value-key="value" label-key="label" :placeholder="f.placeholder ?? 'Every student'" clear class="w-full" />

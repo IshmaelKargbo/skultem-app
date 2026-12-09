@@ -403,7 +403,7 @@ async function loadOverview() {
     }
 
     if (!selectedClassId.value && overview.value?.classes?.length) {
-      await selectClass(overview.value.classes[0].classId)
+      await selectClass(overview.value.classes[0]!.classId)
     }
 
     syncSelectionsFromData()

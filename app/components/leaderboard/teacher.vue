@@ -94,7 +94,7 @@ const columns = computed<TableColumn<LeaderBoard>[]>(() => [
     id: a.id,
     header: a.name,
     cell: ({ row }: any) => {
-      const assessment = row.original.assessments?.find(x => x.assessmentId === a.id)
+      const assessment = row.original.assessments?.find((x: any) => x.assessmentId === a.id)
       return assessment?.score ?? '-'
     }
   })),
@@ -103,7 +103,7 @@ const columns = computed<TableColumn<LeaderBoard>[]>(() => [
   { accessorKey: 'trend', header: '' }
 ])
 
-const parseTrend: Record<string, { icon: string; color: string; label: string }> = {
+const parseTrend: Record<string, { icon: string; color: UiColor; label: string }> = {
   IMPROVED: { icon: 'lucide:arrow-up', color: 'success', label: 'Improved' },
   DROPPED:  { icon: 'lucide:arrow-down', color: 'error', label: 'Dropped' },
   STABLE:   { icon: 'lucide:minus', color: 'warning', label: 'Stable' }
@@ -139,7 +139,7 @@ watch(() => [state.termId, state.classId], async () => {
 watch(() => state.classId, fetchActiveTerm, { immediate: true })
 
 watch(() => classes.value, () => {
-  if (classes.value.length) state.classId = classes.value[0].value
+  if (classes.value.length) state.classId = classes.value[0]!.value
 }, { immediate: true })
 
 /* Fetch the active term for the selected class */

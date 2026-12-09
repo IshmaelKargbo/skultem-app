@@ -87,9 +87,9 @@ const reportStats = computed(() => {
     }).length
 
     return [
-        { label: 'Total Reports', value: total, icon: 'lucide:bar-chart-3', color: 'success' },
-        { label: 'Reports This Week', value: thisWeek, icon: 'lucide:trending-up', color: 'warning' },
-        { label: 'Saved Reports', value: total, icon: 'lucide:bookmark', color: 'info' },
+        { label: 'Total Reports', value: total, icon: 'lucide:bar-chart-3', color: 'success' as UiColor },
+        { label: 'Reports This Week', value: thisWeek, icon: 'lucide:trending-up', color: 'warning' as UiColor },
+        { label: 'Saved Reports', value: total, icon: 'lucide:bookmark', color: 'info' as UiColor },
     ]
 })
 

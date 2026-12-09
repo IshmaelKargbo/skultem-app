@@ -81,7 +81,6 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { FormSubmitEvent } from '#ui/types'
 
 const { can } = useAuth()
 const isAdmin = computed(() => can([Role.ADMIN, Role.PROPRIETOR, Role.OWNER, Role.PRINCIPAL]))
@@ -130,7 +129,7 @@ const durationDays = computed(() => {
   return Math.round((end.getTime() - start.getTime()) / 86400000) + 1
 })
 
-async function onSubmit(event: FormSubmitEvent<typeof state>) {
+async function onSubmit() {
   saving.value = true
   try {
     const payload = { type: state.type!, startDate: state.startDate, endDate: state.endDate, reason: state.reason }

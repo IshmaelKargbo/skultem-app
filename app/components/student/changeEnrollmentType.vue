@@ -9,14 +9,15 @@ const { success, error: toastError } = useNotify()
 
 const open = ref(false)
 const saving = ref(false)
-const selected = ref<string>('')
+type EnrollmentType = (typeof ENROLLMENT_TYPES)[number]['value']
+const selected = ref<EnrollmentType | ''>('')
 const problem = ref('')
 
 const isNewGroup = (t?: string) => t === 'NEW' || t === 'TRANSFER'
 const changesFees = computed(() => !!selected.value && !!props.current && isNewGroup(selected.value) !== isNewGroup(props.current))
 const canSave = computed(() => !!selected.value && selected.value !== props.current)
 
-defineExpose({ open: () => { selected.value = props.current ?? ''; problem.value = ''; open.value = true } })
+defineExpose({ open: () => { selected.value = (props.current ?? '') as EnrollmentType | ''; problem.value = ''; open.value = true } })
 
 async function save() {
   saving.value = true
@@ -54,7 +55,7 @@ async function save() {
         </template>
 
         <div class="space-y-4">
-          <URadioGroup v-model="selected" :items="[...ENROLLMENT_TYPES]" value-key="value" variant="card" :disabled="saving" />
+          <URadioGroup :model-value="selected || undefined" @update:model-value="selected = $event ?? ''" :items="[...ENROLLMENT_TYPES]" value-key="value" variant="card" :disabled="saving" />
 
           <UAlert v-if="changesFees" color="info" variant="soft" icon="i-lucide-receipt"
             title="Their fees may change"

@@ -95,7 +95,6 @@
 <script setup lang="ts">
 import * as yup from 'yup'
 import { reactive, ref } from 'vue'
-import type { FormSubmitEvent } from '#ui/types'
 
 const store = useAcademicYearStore()
 const { error: toastError, success: toastSuccess } = useNotify()
@@ -187,8 +186,7 @@ const close = () => {
     state.endDate = ''
 }
 
-const onSubmit = async (event: FormSubmitEvent<NextYearForm>) => {
-    event.preventDefault()
+const onSubmit = async () => {
     if (!activeYear.value) return
 
     isLoading.value = true

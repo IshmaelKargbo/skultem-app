@@ -7,6 +7,9 @@ export type Ledger = {
     debit: number | null
     credit: number | null
     balance: number
+    // The entry and its student (for linking to the student's fee page).
+    id?: string
+    studentId?: string
 }
 
 export type Transaction = {
@@ -31,7 +34,13 @@ export type LedgerReport = {
 export type PlatformFeeReport = {
     expected: number
     collected: number
+    // Each student's own balance added up - one student paying extra never hides another's.
     outstanding: number
+    discounts: number
+    collectionRate: number
+    students: number
+    studentsOwing: number
+    studentsPaid: number
 }
 
 // What the Student Ledger can be narrowed by - all optional; see backend ListStudentLedgerBySchoolUseCase.

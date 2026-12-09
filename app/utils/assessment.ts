@@ -578,6 +578,8 @@ export type UpdateGradingScaleDto = {
 
 export type CreateAssessmentTemplateDto = {
     name: string
+    // 0-100, checked by the backend.
+    passMark: number
     description: string
 }
 

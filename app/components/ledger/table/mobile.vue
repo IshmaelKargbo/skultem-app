@@ -67,7 +67,7 @@ const parseType: Record<string, string> = {
   "PAYMENT": "Payment",
 }
 
-const parseTypeColor: Record<string, string> = {
+const parseTypeColor: Record<string, UiColor> = {
   "FEE_ASSINMENT": "neutral",
   "DISCOUNT": "info",
   "PAYMENT": "success",

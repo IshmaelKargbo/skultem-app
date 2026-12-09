@@ -8,6 +8,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const store = useDashboardStore()
 const ApexChart = defineAsyncComponent(() => import('vue3-apexcharts'))
 
@@ -21,7 +22,7 @@ const chartSeries = computed(() => [
 ])
 
 // Chart options
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
   chart: {
     id: 'weekly-attendance',
     toolbar: { show: false },

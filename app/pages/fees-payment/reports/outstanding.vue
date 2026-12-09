@@ -31,19 +31,28 @@
           </div>
         </div>
 
-        <div class="mb-6 grid grid-cols-2 gap-3">
+        <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div class="rounded-xl bg-primary-50 p-3 text-center">
             <p class="text-xs text-gray-500">Total Outstanding</p>
             <p class="text-lg font-bold text-primary-600">{{ format(report.totalOutstanding) }}</p>
+            <p class="text-[11px] text-gray-500">{{ pct(report.totalOutstanding, report.totalExpected) }}% of expected fees</p>
+          </div>
+          <div class="rounded-xl bg-red-50 p-3 text-center">
+            <p class="text-xs text-gray-500">Overdue</p>
+            <p class="text-lg font-bold text-red-600">{{ format(report.totalOverdue) }}</p>
+            <p class="text-[11px] text-gray-500">past its due date</p>
           </div>
           <div class="rounded-xl bg-primary-50 p-3 text-center">
-            <p class="text-xs text-gray-500">Students With Outstanding</p>
+            <p class="text-xs text-gray-500">Students Owing</p>
             <p class="text-lg font-bold text-primary-600">{{ report.studentsWithOutstanding }}</p>
+          </div>
+          <div class="rounded-xl bg-red-50 p-3 text-center">
+            <p class="text-xs text-gray-500">Students Overdue</p>
+            <p class="text-lg font-bold text-red-600">{{ report.studentsOverdue }}</p>
           </div>
         </div>
 
-        <FeeReportInsightSection title="Key Insights"
-          :items="insights.map((text) => ({ text, color: 'warning' }))" />
+        <FeeReportInsightSection title="Key Insights" :items="insights" />
 
         <p class="mb-2 text-sm font-semibold text-gray-700">Outstanding by Class</p>
         <div class="mb-6 overflow-x-auto">
@@ -51,15 +60,21 @@
             <thead>
               <tr class="bg-gray-50">
                 <th class="border border-gray-200 p-2.5 text-left font-semibold">Class</th>
+                <th class="border border-gray-200 p-2.5 text-center font-semibold">Students Owing</th>
                 <th class="border border-gray-200 p-2.5 text-right font-semibold">Outstanding</th>
-                <th class="border border-gray-200 p-2.5 text-center font-semibold">Students</th>
+                <th class="border border-gray-200 p-2.5 text-right font-semibold">Overdue</th>
+                <th class="border border-gray-200 p-2.5 text-center font-semibold">Share of All Owed</th>
+                <th class="border border-gray-200 p-2.5 text-center font-semibold">Collected %</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="c in report.byClass" :key="c.classSessionId || c.className">
+              <tr v-for="c in report.byClass" :key="c.classSessionId || c.className" :class="c.collectionRate < 50 ? 'bg-red-50' : ''">
                 <td class="border border-gray-200 p-2.5">{{ c.className }}</td>
+                <td class="border border-gray-200 p-2.5 text-center">{{ c.studentsWithOutstanding }} of {{ c.totalStudents }}</td>
                 <td class="border border-gray-200 p-2.5 text-right font-semibold text-red-600">{{ format(c.outstanding) }}</td>
-                <td class="border border-gray-200 p-2.5 text-center">{{ c.studentsWithOutstanding }}</td>
+                <td class="border border-gray-200 p-2.5 text-right" :class="c.overdue > 0 ? 'text-red-600' : 'text-gray-400'">{{ format(c.overdue) }}</td>
+                <td class="border border-gray-200 p-2.5 text-center">{{ pct(c.outstanding, report.totalOutstanding) }}%</td>
+                <td class="border border-gray-200 p-2.5 text-center">{{ c.collectionRate }}%</td>
               </tr>
             </tbody>
           </table>
@@ -71,35 +86,51 @@
             <thead>
               <tr class="bg-gray-50">
                 <th class="border border-gray-200 p-2.5 text-left font-semibold">Fee Type</th>
+                <th class="border border-gray-200 p-2.5 text-center font-semibold">Students Owing</th>
                 <th class="border border-gray-200 p-2.5 text-right font-semibold">Outstanding</th>
-                <th class="border border-gray-200 p-2.5 text-center font-semibold">Students</th>
+                <th class="border border-gray-200 p-2.5 text-right font-semibold">Overdue</th>
+                <th class="border border-gray-200 p-2.5 text-center font-semibold">Still Owed of This Fee</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="f in report.byFeeType" :key="f.feeCategoryId">
                 <td class="border border-gray-200 p-2.5">{{ f.feeCategoryName }}</td>
-                <td class="border border-gray-200 p-2.5 text-right font-semibold text-red-600">{{ format(f.outstanding) }}</td>
                 <td class="border border-gray-200 p-2.5 text-center">{{ f.studentsWithOutstanding }}</td>
+                <td class="border border-gray-200 p-2.5 text-right font-semibold text-red-600">{{ format(f.outstanding) }}</td>
+                <td class="border border-gray-200 p-2.5 text-right" :class="f.overdue > 0 ? 'text-red-600' : 'text-gray-400'">{{ format(f.overdue) }}</td>
+                <td class="border border-gray-200 p-2.5 text-center">{{ pct(f.outstanding, f.expected) }}%</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p class="mb-2 text-sm font-semibold text-gray-700">Top Students by Outstanding Balance</p>
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <p class="text-sm font-semibold text-gray-700">Top {{ report.topStudents.length }} Students by Outstanding Balance</p>
+          <NuxtLink to="/fees-payment/reports/student-balances" class="text-xs text-primary-600 hover:underline">Everyone who owes &rarr;</NuxtLink>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full min-w-max border-collapse text-sm">
             <thead>
               <tr class="bg-gray-50">
                 <th class="border border-gray-200 p-2.5 text-left font-semibold">Student</th>
                 <th class="border border-gray-200 p-2.5 text-left font-semibold">Class</th>
+                <th class="border border-gray-200 p-2.5 text-right font-semibold">Paid</th>
                 <th class="border border-gray-200 p-2.5 text-right font-semibold">Balance</th>
+                <th class="border border-gray-200 p-2.5 text-right font-semibold">Overdue</th>
+                <th class="border border-gray-200 p-2.5 text-center font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="s in report.topStudents" :key="s.studentId">
-                <td class="border border-gray-200 p-2.5">{{ s.studentName }}</td>
+                <td class="border border-gray-200 p-2.5">
+                  <NuxtLink :to="`/students/${s.studentId}/fee-structure`" class="hover:text-primary-600 hover:underline">{{ s.studentName }}</NuxtLink>
+                  <p v-if="s.admissionNumber" class="text-[11px] text-gray-500">{{ s.admissionNumber }}</p>
+                </td>
                 <td class="border border-gray-200 p-2.5">{{ s.className }}</td>
+                <td class="border border-gray-200 p-2.5 text-right">{{ format(s.paid) }}</td>
                 <td class="border border-gray-200 p-2.5 text-right font-semibold text-red-600">{{ format(s.balance) }}</td>
+                <td class="border border-gray-200 p-2.5 text-right" :class="s.overdue > 0 ? 'text-red-600' : 'text-gray-400'">{{ format(s.overdue) }}</td>
+                <td class="border border-gray-200 p-2.5 text-center">{{ parseFeeCollectionStatus[s.status] || s.status }}</td>
               </tr>
             </tbody>
           </table>
@@ -148,20 +179,25 @@ const generatedDate = computed(() => new Date().toLocaleDateString())
 const schoolName = computed(() => school.value?.name || 'Skultem')
 const { logoSrc, loadLogo, ready: logoReady } = useReportLogo()
 
+const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0)
+
+// Plain derivations of the report on the page.
 const insights = computed(() => {
   const r = report.value
   if (!r) return []
-  const list: string[] = []
-  if (r.studentsWithOutstanding > 0) {
-    list.push(`${r.studentsWithOutstanding} student${r.studentsWithOutstanding === 1 ? '' : 's'} currently ${r.studentsWithOutstanding === 1 ? 'has' : 'have'} outstanding balances.`)
+  const list: { text: string, color: string }[] = []
+  if (r.totalOverdue > 0) {
+    list.push({ text: `${format(r.totalOverdue)} is past its due date, owed by ${r.studentsOverdue} student${r.studentsOverdue === 1 ? '' : 's'} - follow these up first.`, color: 'error' })
+  } else if (r.totalOutstanding > 0) {
+    list.push({ text: 'Nothing owed is past its due date yet.', color: 'success' })
   }
   if (r.byClass.length) {
-    const worst = r.byClass[0]
-    list.push(`${worst.className} has the highest outstanding balance at ${format(worst.outstanding)}.`)
+    const worst = r.byClass[0]!
+    list.push({ text: `${worst.className} owes the most: ${format(worst.outstanding)} (${pct(worst.outstanding, r.totalOutstanding)}% of everything owed), from ${worst.studentsWithOutstanding} of ${worst.totalStudents} students.`, color: 'warning' })
   }
   if (r.byFeeType.length) {
-    const worst = r.byFeeType[0]
-    list.push(`${worst.feeCategoryName} accounts for the largest share of outstanding fees, at ${format(worst.outstanding)}.`)
+    const worst = r.byFeeType[0]!
+    list.push({ text: `${worst.feeCategoryName} is the fee most owed: ${format(worst.outstanding)}, ${pct(worst.outstanding, worst.expected)}% of it still unpaid.`, color: 'warning' })
   }
   return list
 })
@@ -190,6 +226,14 @@ async function downloadPdf() {
 }
 
 watch(() => [filters.academicYearId, filters.termId], loadReport)
+
+// The year picked at the top of the app: follow it, starting the term again (terms belong to a year).
+watch(() => academicYearStore.viewingYearId, async (id) => {
+  if (!id || id === filters.academicYearId) return
+  filters.termId = ''
+  await termStore.fetchAll(1, 100)
+  filters.academicYearId = id
+})
 
 onMounted(async () => {
   loadLogo() // not awaited - fetches in the background, doesn't block the report's own data

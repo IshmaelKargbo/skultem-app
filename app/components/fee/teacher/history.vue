@@ -58,7 +58,7 @@ const children = computed(() =>
 )
 
 const data = ref<any>([])
-const parseFeeStatusColor = {
+const parseFeeStatusColor: Record<string, UiColor> = {
     Unpaid: 'error',
     Paid: 'success',
     Partial: 'info'

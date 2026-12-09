@@ -25,7 +25,7 @@ function isRouteActive(tab: Tab) {
 
   // tab.to can carry a query string, e.g. `/students/1?back=/classes/2` - strip it before
   // comparing, since `route.path` never includes one and would otherwise never match.
-  const pathname = tab.to.split('?')[0]
+  const pathname = tab.to.split('?')[0]!
 
   if (tab.exact) {
     return route.path === pathname

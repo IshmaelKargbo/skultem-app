@@ -99,7 +99,7 @@ watch(timingId, fetchDays)
 
 watch(templateOptions, (options) => {
   if (!timingId.value && options.length) {
-    timingId.value = options.find(o => o.label.includes('(Default)'))?.value || options[0].value
+    timingId.value = options.find(o => o.label.includes('(Default)'))?.value || options[0]!.value
   }
 }, { immediate: true })
 

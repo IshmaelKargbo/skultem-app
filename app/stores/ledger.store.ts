@@ -51,8 +51,8 @@ export const useLedgerStore = defineStore('ledger', {
         this.entriesLoading = false
       }
     },
-    async caculateLedgerReport() {
-      const res = await FeeApi().caculateLedgerReport()
+    async caculateLedgerReport(filters: { search?: string, classId?: string, type?: string, termId?: string } = {}) {
+      const res = await FeeApi().caculateLedgerReport(filters)
       if (res) {
         this.total = {
           totalDebit: res.totalDebit,

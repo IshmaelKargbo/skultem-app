@@ -172,7 +172,6 @@
 <script setup lang="ts">
 import * as yup from "yup";
 import { reactive, ref, computed } from "vue";
-import type { FormSubmitEvent } from "#ui/types";
 const { format } = useMoney();
 const store = useFeeDiscountStore();
 const toast = useToast();
@@ -186,7 +185,7 @@ const lockedStudentName = computed(() => (route.query.name as string) || "Select
 const isLoading = ref(false);
 const formRef = ref<any>(null);
 
-const feeLabel = (f: StudentFee) => (f.term ? `${f.term} · ${f.feeName}` : f.feeName);
+const feeLabel = (f: OutstandingBalance) => (f.term ? `${f.term} · ${f.feeName}` : f.feeName);
 
 const selectedFees = computed(() => fees.value.filter((f) => state.feeIds.includes(f.feeId)));
 
@@ -194,14 +193,14 @@ const selectedFees = computed(() => fees.value.filter((f) => state.feeIds.includ
 const overrides = reactive<Record<string, number>>({});
 
 function valueFor(feeId: string): number | null {
-  return overrides[feeId] ?? state.value;
+  return overrides[feeId] ?? state.value ?? null;
 }
 
 function maxFor(outstanding: number) {
   return state.kind === "PERCENTAGE" ? 100 : outstanding;
 }
 
-function setOverride(f: StudentFee, raw: unknown) {
+function setOverride(f: OutstandingBalance, raw: unknown) {
   if (raw === "" || raw === null || raw === undefined) {
     delete overrides[f.feeId];
     return;
@@ -245,7 +244,7 @@ function handleAmountInput(event: any) {
     let value = Number(event.target.value);
 
     if (isNaN(value)) {
-      state.value = null;
+      state.value = undefined;
       return;
     }
 
@@ -261,7 +260,7 @@ function handleAmountInput(event: any) {
 
   // Fixed amounts are capped per fee (see setOverride / submit), not here.
   const value = Number(event.target.value);
-  state.value = isNaN(value) ? null : Math.max(value, 0);
+  state.value = isNaN(value) ? undefined : Math.max(value, 0);
 }
 
 function kindChange() {
@@ -274,7 +273,7 @@ function kindChange() {
   }
 }
 
-const fees = ref<StudentFee[]>([]);
+const fees = ref<OutstandingBalance[]>([]);
 
 const categories = ref<{ label: string; value: string; outstanding: string; total: string; name: string }[]>([]);
 
@@ -294,7 +293,7 @@ async function fetchRecords() {
     if (result == null) return;
 
     fees.value = result;
-    categories.value = result.map((s: StudentFee) => ({
+    categories.value = result.map((s: OutstandingBalance) => ({
       label: `${s.term ? s.term + ' · ' : ''}${s.feeName} (${format(s.total)}) - ${format(s.outstanding)}`,
       outstanding: s.outstanding,
       total: s.total,
@@ -354,7 +353,7 @@ type FeeDiscountForm = {
   feeIds: string[];
   name: string;
   kind: string;
-  value: number | null;
+  value: number | undefined;
   expiryDate: string;
   reason: string;
 };
@@ -362,7 +361,7 @@ type FeeDiscountForm = {
 const state = reactive<FeeDiscountForm>({
   name: "",
   expiryDate: "",
-  value: null,
+  value: undefined,
   feeIds: [],
   kind: "",
   reason: "",
@@ -402,7 +401,7 @@ const close = () => {
   router.push("/fees-payment/discounts");
 };
 
-const onSubmit = async (_event: FormSubmitEvent<FeeDiscountForm>) => {
+const onSubmit = async () => {
   isLoading.value = true;
 
   try {

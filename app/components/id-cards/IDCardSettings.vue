@@ -390,7 +390,7 @@ function toggleField(field: FieldDef) {
   const idx = activeFields.value.findIndex(f => f.key === field.key)
   if (idx !== -1) {
     const updated = [...activeFields.value]
-    updated[idx] = { ...updated[idx], enabled: !updated[idx].enabled }
+    updated[idx] = { ...updated[idx]!, enabled: !updated[idx]!.enabled }
     emit('update:activeFields', updated)
   }
 }

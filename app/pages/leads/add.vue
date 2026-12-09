@@ -159,7 +159,7 @@ definePageMeta({ role: [Role.SYSTEM_ADMIN] })
           </template>
           <div class="space-y-4">
             <UFormField label="Assigned to">
-              <USelect v-model="form.assignedToId" size="lg" class="w-full" value-key="value" placeholder="Nobody yet" icon="i-lucide-user-check"
+              <USelect :model-value="form.assignedToId ?? undefined" @update:model-value="form.assignedToId = $event ?? null" size="lg" class="w-full" value-key="value" placeholder="Nobody yet" icon="i-lucide-user-check"
                 :items="staff.map(s => ({ label: s.name, value: s.id }))" />
             </UFormField>
             <UFormField label="Follow up on" help="Blank = straight away">

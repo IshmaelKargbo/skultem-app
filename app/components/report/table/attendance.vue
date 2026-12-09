@@ -28,7 +28,7 @@ const columns = [
   { id: 'actions', meta: { class: { td: 'text-right' } } }
 ]
 
-const parseStateColor: Record<string, string> = {
+const parseStateColor: Record<string, UiColor> = {
   "Absent": "error",
   "Present": "success",
   "Late": "warning",

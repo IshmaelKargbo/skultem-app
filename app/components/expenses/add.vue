@@ -94,14 +94,14 @@ const categories = computed(() =>
 type ExpenseForm = {
   name: string
   category: string
-  amount: number | null
+  amount: number | undefined
   description: string
 }
 
 const state = reactive<ExpenseForm>({
   name: '',
   category: '',
-  amount: null,
+  amount: undefined,
   description: ''
 })
 
@@ -120,7 +120,7 @@ const close = () => {
   open.value = false
   state.name = ''
   state.category = ''
-  state.amount = null
+  state.amount = undefined
   state.description = ''
 }
 

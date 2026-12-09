@@ -84,7 +84,6 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { FormSubmitEvent } from '#ui/types'
 
 const { defaultAcademicYearId } = defineProps<{
     defaultAcademicYearId?: string
@@ -158,7 +157,7 @@ const close = () => {
     streams.value = []
 }
 
-const onSubmit = async (event: FormSubmitEvent<typeof state>) => {
+const onSubmit = async () => {
     isLoading.value = true
     try {
         await sessionStore.create({

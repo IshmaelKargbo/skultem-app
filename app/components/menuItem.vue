@@ -59,6 +59,8 @@ interface SubNav {
   to: string
   icon?: any
   exact?: boolean
+  // Who may see it - the menu hides it from everyone else (see components/menu/index.vue).
+  roles?: Role[]
 }
 
 const props = defineProps<{

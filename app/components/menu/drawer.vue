@@ -27,7 +27,7 @@
             </p>
           </div>
 
-          <UButton icon="lucide:x" variant="ghost" color="gray" size="xs" class="rounded-xl"
+          <UButton icon="lucide:x" variant="ghost" color="neutral" size="xs" class="rounded-xl"
             aria-label="Close account menu" @click="open = false" />
         </div>
       </div>

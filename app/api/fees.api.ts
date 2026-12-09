@@ -71,9 +71,12 @@ export const FeeApi = () => {
     },
     // The platform fee (Skultem's, collected by the school on its behalf) - separate from the school's
     // own student ledger.
-    getPlatformFeeReport: async () => {
+    // filters: the entries list's own (search, class, type, term), so the totals match its rows.
+    getPlatformFeeReport: async (filters: { search?: string, classId?: string, type?: string, termId?: string } = {}) => {
       try {
-        const res = await $api('/fee/platform/report') as any
+        const query = new URLSearchParams()
+        for (const [k, v] of Object.entries(filters)) if (v) query.set(k, v)
+        const res = await $api(`/fee/platform/report${query.toString() ? `?${query}` : ''}`) as any
 
         if (!res)
           throw new Error('Failed to fetch platform fee report')
@@ -100,9 +103,12 @@ export const FeeApi = () => {
         useHandleError(err)
       }
     },
-    caculateLedgerReport: async () => {
+    // The ledger's totals for the same filters as the list (search, class, type, term).
+    caculateLedgerReport: async (filters: { search?: string, classId?: string, type?: string, termId?: string } = {}) => {
       try {
-        const res = await $api('/fee/ledger/report') as any
+        const query = new URLSearchParams()
+        for (const [k, v] of Object.entries(filters)) if (v) query.set(k, v)
+        const res = await $api(`/fee/ledger/report${query.toString() ? `?${query}` : ''}`) as any
 
         if (!res)
           throw new Error('Failed to fetch fee ledger report')

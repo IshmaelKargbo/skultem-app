@@ -82,7 +82,7 @@ const maxStudents = computed(() => Math.max(1, ...(insights.value?.topSchools ??
 // Things that need someone to do something, most pressing first.
 const tasks = computed(() => {
   const list: { id: string, icon: string, title: string, detail: string, to: string, tone: 'primary' | 'warning' }[] = []
-  const unread = insights.value?.content.unreadMessages ?? 0
+  const unread = insights.value?.content?.unreadMessages ?? 0
   if (unread) {
     list.push({
       id: 'messages', icon: 'i-lucide-inbox', tone: 'primary', to: '/contact-messages',

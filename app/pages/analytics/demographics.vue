@@ -95,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 const ApexChart = defineAsyncComponent(() => import('vue3-apexcharts'))
 
 const classStore = useClassStore()
@@ -126,7 +127,7 @@ const { levelOptions: levels, load: loadStructure } = useScopedLevelOptions()
 const schoolName = computed(() => school.value?.name || 'Skultem')
 const generatedDate = computed(() => new Date().toLocaleString())
 
-const genderChartOptions = computed(() => ({
+const genderChartOptions = computed<ApexOptions>(() => ({
   chart: { id: 'demographics-gender' },
   labels: ['Boys', 'Girls', 'Not specified'],
   colors: ['#3b82f6', '#ec4899', '#94a3b8'],
@@ -138,7 +139,7 @@ const genderChartSeries = computed(() => demographics.value
   ? [demographics.value.boys, demographics.value.girls, demographics.value.genderNotSpecified]
   : [])
 
-const religionChartOptions = computed(() => ({
+const religionChartOptions = computed<ApexOptions>(() => ({
   chart: { id: 'demographics-religion', toolbar: { show: false } },
   xaxis: { categories: demographics.value?.religions.map(r => r.label) || [] },
   colors: ['#7b2183'],

@@ -17,26 +17,6 @@ const route = useRoute()
 const router = useRouter()
 const { report } = storeToRefs(useReportStore())
 
-type Option = {
-    label: string
-    value: string | number
-}
-
-type ReportOperator = {
-    name: string
-    operator: string
-    type: string
-    input: string
-    options?: Option[]
-}
-
-type ReportFilter = {
-    field: string
-    label: string
-    operators: ReportOperator[]
-    default?: number
-}
-
 type Datasource = {
     key: string
     value: keyof typeof filtersMap

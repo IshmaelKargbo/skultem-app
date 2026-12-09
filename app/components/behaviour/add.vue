@@ -55,7 +55,6 @@
 
 <script setup lang="ts">
 import * as yup from "yup"
-import type { FormSubmitEvent } from "#ui/types"
 
 const { clazz } = defineProps<{
   clazz: string
@@ -128,7 +127,7 @@ const close = () => {
   state.note = ""
 }
 
-const onSubmit = async (event: FormSubmitEvent<BehaviourForm>) => {
+const onSubmit = async () => {
   isLoading.value = true
 
   try {

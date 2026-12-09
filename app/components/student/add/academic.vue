@@ -1,11 +1,13 @@
 <script lang="ts" setup>
-import type { RadioGroupItem } from '@nuxt/ui'
 import * as yup from 'yup'
+
+// One optional subject a student can pick: the subject's id, with its teacher shown underneath.
+type SubjectItem = { label: string; description?: string; value: string }
 
 interface Group {
     id: string
     name: string
-    subjects: RadioGroupItem[]
+    subjects: SubjectItem[]
     select: number
 }
 

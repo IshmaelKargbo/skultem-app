@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import * as yup from 'yup'
+// Imported explicitly: the auto-import would lose to the browser's own BroadcastChannel class.
+import type { BroadcastChannel } from '~/utils/communicate'
 
 const store = useCommunicateStore()
 const { success: toastSuccess, error: toastError } = useNotify()

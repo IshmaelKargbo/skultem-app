@@ -76,7 +76,7 @@
 
                         <tbody>
                             <tr v-for="(p, i) in receipt.payments" :key="p.id || i">
-                                <td class="col-index">{{ i + 1 }}</td>
+                                <td class="col-index">{{ Number(i) + 1 }}</td>
                                 <td>{{ p.fee }}</td>
                                 <td class="col-amount">{{ format(p.amount) }}</td>
                             </tr>

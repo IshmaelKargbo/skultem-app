@@ -34,10 +34,10 @@ const parseStaus: Record<string, string> = {
   DELETED: "Deleted",
 };
 
-const parseStatusColor: Record<string, string> = {
+const parseStatusColor: Record<string, UiColor> = {
   ACTIVE: "success",
   INACTIVE: "warning",
-  DELETED: "danger",
+  DELETED: "error",
 };
 
 const columns = [

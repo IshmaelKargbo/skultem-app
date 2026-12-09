@@ -3,7 +3,7 @@ const store = useHostelStore()
 const { hostels } = storeToRefs(store)
 
 const search = ref('')
-const typeFilter = ref('')
+const typeFilter = ref<HostelType | null | undefined>()
 const deleteOpen = ref(false)
 const selected = ref<Hostel>()
 

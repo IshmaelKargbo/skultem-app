@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import { defineAsyncComponent } from 'vue'
 
 const ApexChart = defineAsyncComponent(() => import('vue3-apexcharts'))
@@ -86,7 +87,7 @@ const summary = computed(() => {
 
 const series = computed(() => [{ name: 'Attendance rate', data: days.value.map(d => d.rate) }])
 
-const chartOptions = computed(() => {
+const chartOptions = computed<ApexOptions>(() => {
   const dark = colorMode.value === 'dark'
   return {
     chart: { toolbar: { show: false }, zoom: { enabled: false }, background: 'transparent', fontFamily: 'inherit' },

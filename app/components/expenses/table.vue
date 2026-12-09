@@ -5,7 +5,7 @@ const { format } = useMoney()
 
 const emit = defineEmits(['refresh'])
 
-const parseCategoryColor: Record<string, string> = {
+const parseCategoryColor: Record<string, UiColor> = {
   TRANSPORT: 'warning',
   SALARY: 'error',
   UTILITIES: 'info',

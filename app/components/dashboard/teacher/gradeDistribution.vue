@@ -146,7 +146,7 @@ async function loadData() {
 }
 
 watch(
-  () => [classId, term, assessment, teacher],
+  () => [teacherSubjectId, term, assessment],
   async () => {
     isReady.value = false
     await loadData()
