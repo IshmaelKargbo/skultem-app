@@ -35,10 +35,10 @@ export const useMarketingStore = defineStore('marketing', {
         this.loading = false
       }
     },
-    async fetchPosts(page = 1, size = 10, category?: string) {
+    async fetchPosts(page = 1, size = 10, category?: string, feature?: string) {
       this.loading = true
       try {
-        const res = await MarketingApi().listPosts(page, size, category)
+        const res = await MarketingApi().listPosts(page, size, category, feature)
         this.posts = res?.data || []
         this.postsMeta = res?.meta || {} as Meta
       } finally {

@@ -8,7 +8,7 @@ const { success, error: toastError } = useNotify()
 type Form = Omit<SaveBlogPostDto, 'tags'> & { tags: string }
 
 const form = reactive<Form>({
-  title: '', slug: '', excerpt: '', content: '', images: [], authorName: '', tags: '', published: false, categoryId: ''
+  title: '', slug: '', excerpt: '', content: '', images: [], authorName: '', tags: '', published: false, categoryId: '', features: []
 })
 
 // The categories to pick from; managed on the blog list (Categories).
@@ -17,6 +17,40 @@ const categoryOptions = computed(() => [
   { label: 'No category', value: '' },
   ...categories.value.map(c => ({ label: c.name, value: c.id }))
 ])
+
+// The features to pick from (a fixed list: core features, then modules by category), grouped for the menu.
+const features = ref<BlogFeature[]>([])
+const featureItems = computed(() => {
+  const groups: { label: string, value: string, icon: string }[][] = []
+  let current = ''
+  for (const f of features.value) {
+    if (f.group !== current) {
+      groups.push([])
+      current = f.group
+    }
+    groups.at(-1)!.push({ label: f.label, value: f.key, icon: blogFeatureIcon(f.key) })
+  }
+  return groups
+})
+const featureRefs = computed<BlogFeatureRef[]>(() =>
+  features.value.filter(f => form.features.includes(f.key)).map(f => ({ key: f.key, label: f.label })))
+
+// Suggest: adds the features the post's words point to (keeps the ones already picked).
+const suggesting = ref(false)
+async function suggestFeatures() {
+  suggesting.value = true
+  try {
+    const keys = await MarketingApi().suggestFeatures(payload())
+    const added = keys.filter(k => !form.features.includes(k))
+    form.features = [...form.features, ...added].slice(0, MAX_BLOG_FEATURES)
+    if (added.length) success(`Added ${added.length} feature${added.length === 1 ? '' : 's'}`)
+    else toastError(keys.length ? 'Those features are already picked' : 'No features found - pick them by hand')
+  } catch (err: any) {
+    toastError(err.message)
+  } finally {
+    suggesting.value = false
+  }
+}
 
 const previewOpen = ref(false)
 const loading = ref(!!id)
@@ -69,7 +103,8 @@ async function load() {
     Object.assign(form, {
       title: post.title, slug: post.slug, excerpt: post.excerpt ?? '', content: post.content ?? '',
       images: post.images ?? [], authorName: post.authorName ?? '', tags: post.tags.join(', '),
-      published: post.published, categoryId: post.categoryId ?? ''
+      published: post.published, categoryId: post.categoryId ?? '',
+      features: (post.features ?? []).map(f => f.key)
     })
   } catch {
     notFound.value = true
@@ -123,7 +158,8 @@ const errors = computed(() => ({
   images: form.images.length > MAX_BLOG_PHOTOS ? `A post can have at most ${MAX_BLOG_PHOTOS} photos` : '',
   authorName: form.authorName.length > 255 ? 'Keep the author under 255 characters' : '',
   tags: tagList.value.length > 10 ? 'Use at most 10 tags'
-    : tagList.value.some(t => t.length > 40) ? 'Each tag must be under 40 characters' : ''
+    : tagList.value.some(t => t.length > 40) ? 'Each tag must be under 40 characters' : '',
+  features: form.features.length > MAX_BLOG_FEATURES ? `Pick at most ${MAX_BLOG_FEATURES} features` : ''
 }))
 
 const shown = (field: keyof typeof errors.value) => (showErrors.value && errors.value[field]) || undefined
@@ -157,6 +193,7 @@ onMounted(() => {
   document.title = `${id ? 'Edit Post' : 'New Post'} | Blog | System Admin | Skultem`
   load()
   MarketingApi().listCategories().then(list => { categories.value = list || [] })
+  MarketingApi().listFeatures().then(list => { features.value = list || [] })
 })
 </script>
 
@@ -259,6 +296,17 @@ onMounted(() => {
               <USelectMenu v-model="form.categoryId" value-key="value" :items="categoryOptions"
                 icon="i-lucide-folder" class="w-full" />
             </UFormField>
+            <UFormField label="Features" :error="shown('features')"
+              help="What the post is about. It shows on those features' pages, and readers can browse by feature.">
+              <USelectMenu v-model="form.features" value-key="value" :items="featureItems" multiple
+                icon="i-lucide-sparkles" placeholder="Pick features" class="w-full" />
+              <UButton size="xs" variant="link" icon="i-lucide-wand-sparkles" label="Suggest from the post"
+                class="mt-1 px-0" :loading="suggesting" :disabled="loading" @click="suggestFeatures" />
+              <div v-if="featureRefs.length" class="mt-2 flex flex-wrap gap-1">
+                <UBadge v-for="f in featureRefs" :key="f.key" size="sm" variant="subtle" color="primary"
+                  :icon="blogFeatureIcon(f.key)" :label="f.label" />
+              </div>
+            </UFormField>
             <UFormField label="Author" :error="shown('authorName')">
               <UInput v-model="form.authorName" class="w-full" placeholder="e.g. The Skultem Team" />
             </UFormField>
@@ -271,7 +319,7 @@ onMounted(() => {
     </UForm>
 
     <MarketingBlogPreview v-model:open="previewOpen"
-      :post="{ title: form.title, excerpt: form.excerpt, content: form.content, images: form.images, authorName: form.authorName, tags: tagList, published: form.published, categoryName: categories.find(c => c.id === form.categoryId)?.name ?? null }" />
+      :post="{ title: form.title, excerpt: form.excerpt, content: form.content, images: form.images, authorName: form.authorName, tags: tagList, published: form.published, categoryName: categories.find(c => c.id === form.categoryId)?.name ?? null, features: featureRefs }" />
   </div>
 </template>
 

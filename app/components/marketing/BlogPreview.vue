@@ -14,6 +14,7 @@ const { post } = defineProps<{
     published?: boolean
     publishedAt?: string | null
     categoryName?: string | null
+    features?: BlogFeatureRef[]
   } | null
 }>()
 
@@ -145,6 +146,17 @@ const hasContent = computed(() => !!post?.content && post.content.replace(/<[^>]
               <div v-if="more.length" class="grid grid-cols-2 gap-2">
                 <img v-for="url in more" :key="url" :src="url" alt="" class="aspect-4/3 w-full rounded-lg object-cover"
                   :class="more.length === 1 ? 'col-span-2' : ''">
+              </div>
+
+              <!-- The features it is about: on the live site each links to that feature's page -->
+              <div v-if="post.features?.length" class="space-y-2">
+                <p class="text-xs font-semibold text-highlighted">Features in this article</p>
+                <div class="flex flex-wrap gap-2">
+                  <span v-for="f in post.features" :key="f.key"
+                    class="flex items-center gap-1.5 rounded-full border border-default px-3 py-1 text-xs text-toned">
+                    <UIcon :name="blogFeatureIcon(f.key)" class="size-3.5 text-primary" /> {{ f.label }}
+                  </span>
+                </div>
               </div>
 
               <!-- Footer: back, copy link, share -->

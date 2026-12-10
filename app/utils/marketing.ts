@@ -80,6 +80,50 @@ export type BlogPost = {
     categoryId: string | null
     categoryName: string | null
     categorySlug: string | null
+    // The product features it is about, in catalog order; empty for none.
+    features: BlogFeatureRef[]
+}
+
+export type BlogFeatureRef = {
+    key: string
+    label: string
+}
+
+// A product feature blog posts can be about - a fixed list from the server: the core features every school has,
+// then every installable module (key = the module's key). Nothing to manage; the marketing site filters posts by
+// them (/blog?feature=<key>) and shows related posts on each feature's page.
+export type BlogFeature = {
+    key: string
+    label: string
+    // 'Core', or the module's category ('Academics', 'Finance', ...).
+    group: string
+    description: string
+    // An installable module (false = a core feature).
+    module: boolean
+    // Every post about it (drafts too), and the ones the marketing site shows.
+    postCount: number
+    publishedCount: number
+}
+
+// A post can be about at most this many features.
+export const MAX_BLOG_FEATURES = 10
+
+// Icons for the core features; modules use MODULE_ICON.
+const CORE_FEATURE_ICON: StringMap = {
+    'students': 'i-lucide-graduation-cap',
+    'attendance': 'i-lucide-clipboard-check',
+    'fees': 'i-lucide-banknote',
+    'classes': 'i-lucide-school',
+    'teachers-and-parents': 'i-lucide-user-round',
+    'subjects': 'i-lucide-book-open',
+    'academic-years': 'i-lucide-calendar-range',
+    'users-and-roles': 'i-lucide-users',
+    'dashboard': 'i-lucide-layout-dashboard',
+    'school-settings': 'i-lucide-settings',
+}
+
+export function blogFeatureIcon(key: string): string {
+    return MODULE_ICON[key] ?? CORE_FEATURE_ICON[key] ?? 'i-lucide-sparkles'
 }
 
 // A blog category: a post sits in at most one, and the marketing site lists and filters posts by them.
@@ -112,6 +156,8 @@ export type SaveBlogPostDto = {
     published: boolean
     // Blank = no category.
     categoryId: string
+    // Feature keys (BlogFeature.key).
+    features: string[]
 }
 
 // A post can have at most this many photos.

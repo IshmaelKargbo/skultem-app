@@ -33,9 +33,15 @@ export const MarketingApi = () => {
     updateVideo: (id: string, dto: SaveMarketingVideoDto) => send(`/marketing/videos/${id}`, 'PUT', dto),
     deleteVideo: (id: string) => send(`/marketing/videos/${id}`, 'DELETE'),
 
-    // category: a category id, 'none' for posts without one, or left out for all.
-    listPosts: (p: number, size: number, category?: string) =>
-      page(`/marketing/blog?page=${p}&size=${size}${category ? `&category=${encodeURIComponent(category)}` : ''}`),
+    // category: a category id, 'none' for posts without one, or left out for all. feature: a feature key.
+    listPosts: (p: number, size: number, category?: string, feature?: string) =>
+      page(`/marketing/blog?page=${p}&size=${size}${category ? `&category=${encodeURIComponent(category)}` : ''}${feature ? `&feature=${encodeURIComponent(feature)}` : ''}`),
+    // The fixed list of features a post can be about, with post counts.
+    listFeatures: () => $api('/marketing/blog/features')
+      .then((res: any) => (res?.data || []) as BlogFeature[]).catch(useHandleError),
+    // The feature keys a post seems to be about, from its words. Nothing is saved.
+    suggestFeatures: (dto: SaveBlogPostDto) => $api('/marketing/blog/features/suggest', { method: 'POST', body: dto })
+      .then((res: any) => (res?.data || []) as string[]).catch(useHandleError),
     listCategories: () => $api('/marketing/blog/categories')
       .then((res: any) => (res?.data || []) as BlogCategory[]).catch(useHandleError),
     createCategory: (dto: SaveBlogCategoryDto) => send('/marketing/blog/categories', 'POST', dto),

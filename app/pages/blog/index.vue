@@ -25,10 +25,23 @@ const categoryOptions = computed(() => [
 ])
 const categoriesOpen = ref(false)
 
+// Filter by feature: a feature key, or '' for all. Kept in the address.
+const feature = computed<string>({
+  get: () => String(route.query.feature ?? ''),
+  set: (val) => router.replace({ query: { ...route.query, feature: val || undefined, page: undefined } })
+})
+const features = ref<BlogFeature[]>([])
+const featureOptions = computed(() => [
+  { label: 'All features', value: '', icon: 'i-lucide-sparkles' },
+  ...features.value.map(f => ({ label: `${f.label} (${f.postCount})`, value: f.key, icon: blogFeatureIcon(f.key) })),
+  { label: 'No features', value: 'none', icon: 'i-lucide-circle-dashed' }
+])
+
 async function loadCategories() {
   categories.value = (await MarketingApi().listCategories()) || []
 }
-const refresh = () => store.fetchPosts(page.value, 10, category.value || undefined)
+const refresh = () => store.fetchPosts(page.value, 10, category.value || undefined, feature.value || undefined)
+const loadFeatures = async () => { features.value = (await MarketingApi().listFeatures()) || [] }
 
 // After categories change: their names on the posts may have changed, and a deleted one empties its filter.
 async function onCategoriesChanged() {
@@ -43,6 +56,7 @@ async function onCategoriesChanged() {
 const columns: TableColumn<BlogPost>[] = [
   { id: 'post', header: 'Post' },
   { id: 'category', header: 'Category' },
+  { id: 'features', header: 'Features' },
   { id: 'tags', header: 'Tags' },
   { id: 'status', header: 'Status' },
   { accessorKey: 'updatedAt', header: 'Updated' },
@@ -68,9 +82,10 @@ async function togglePublished(p: BlogPost) {
     await MarketingApi().updatePost(p.id, {
       title: full.title, slug: full.slug, excerpt: full.excerpt ?? '', content: full.content ?? '',
       images: full.images ?? [], authorName: full.authorName ?? '', tags: full.tags,
-      published: !full.published, categoryId: full.categoryId ?? ''
+      published: !full.published, categoryId: full.categoryId ?? '',
+      features: (full.features ?? []).map(f => f.key)
     })
-    await refresh()
+    await Promise.all([refresh(), loadFeatures()])
   } catch (err: any) {
     toastError(err.message)
   }
@@ -84,7 +99,7 @@ async function confirmDelete() {
   try {
     await MarketingApi().deletePost(deleteTarget.value.id)
     success('Post deleted')
-    await refresh()
+    await Promise.all([refresh(), loadFeatures()])
   } catch (err: any) {
     toastError(err.message)
     throw err
@@ -107,7 +122,7 @@ function rowActions(p: BlogPost) {
   ]]
 }
 
-watch([page, category], refresh)
+watch([page, category, feature], refresh)
 
 onMounted(() => {
   useAppStore().setTitle('System Admin · Blog')
@@ -115,6 +130,7 @@ onMounted(() => {
   document.title = 'Blog | System Admin | Skultem'
   refresh()
   loadCategories()
+  loadFeatures()
 })
 
 definePageMeta({ role: [Role.SYSTEM_ADMIN] })
@@ -131,8 +147,12 @@ definePageMeta({ role: [Role.SYSTEM_ADMIN] })
 
     <UCard data-guide="adm-list" :ui="{ body: 'p-0 sm:p-0' }">
       <template #header>
-        <USelectMenu v-model="category" value-key="value" :items="categoryOptions" :search-input="false"
-          icon="i-lucide-folder" class="w-full sm:w-64" />
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <USelectMenu v-model="category" value-key="value" :items="categoryOptions" :search-input="false"
+            icon="i-lucide-folder" class="w-full sm:w-64" />
+          <USelectMenu v-model="feature" value-key="value" :items="featureOptions"
+            icon="i-lucide-sparkles" class="w-full sm:w-64" />
+        </div>
       </template>
       <UTable :columns="columns" :data="posts" :loading="loading">
         <template #empty>
@@ -162,6 +182,14 @@ definePageMeta({ role: [Role.SYSTEM_ADMIN] })
           <UBadge v-if="row.original.categoryName" size="sm" variant="subtle" color="primary"
             :label="row.original.categoryName" />
           <span v-else class="text-xs text-muted">—</span>
+        </template>
+
+        <template #features-cell="{ row }">
+          <div class="flex max-w-56 flex-wrap gap-1">
+            <UBadge v-for="f in row.original.features" :key="f.key" size="sm" variant="subtle" color="neutral"
+              :icon="blogFeatureIcon(f.key)" :label="f.label" />
+            <span v-if="!row.original.features?.length" class="text-xs text-muted">—</span>
+          </div>
         </template>
 
         <template #tags-cell="{ row }">
