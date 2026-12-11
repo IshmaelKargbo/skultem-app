@@ -37,9 +37,11 @@ export type PlatformFeeSetting = {
     installmentMode?: 'BY_TERM' | 'FULL'
     // Percent per term ([50, 30, 20]); empty = equal parts.
     termShares?: number[]
+    // The first term of the school's current academic year is waived: students pay only the remaining terms.
+    firstTermExempt?: boolean
 }
 
-export type PlatformFeePlan = { installmentMode: 'BY_TERM' | 'FULL', termShares: number[] }
+export type PlatformFeePlan = { installmentMode: 'BY_TERM' | 'FULL', termShares: number[], exemptFirstTerm?: boolean }
 
 // The platform fee every student is charged: a flat amount per term, the same for every school.
 export type PlatformFeeOverview = {

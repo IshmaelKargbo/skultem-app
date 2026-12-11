@@ -12,7 +12,7 @@ export const usePlatformStore = defineStore('platform', {
   getters: {
     feeSettingFor: (state) => (schoolId: string): PlatformFeeSetting =>
       state.feeSettings.find(s => s.schoolId === schoolId)
-      || { schoolId, amount: null, updatedAt: null, installmentMode: 'BY_TERM', termShares: [] }
+      || { schoolId, amount: null, updatedAt: null, installmentMode: 'BY_TERM', termShares: [], firstTermExempt: false }
   },
 
   actions: {

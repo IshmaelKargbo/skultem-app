@@ -27,22 +27,40 @@ const state = reactive({
   // Off = equal parts; on = the percent for each term below.
   customSplit: false,
   shares: [34, 33, 33] as number[],
+  // Waive the first term of this academic year - students are charged only the remaining terms.
+  exemptFirstTerm: false,
 })
 
 const sharesTotal = computed(() => state.shares.reduce((n, v) => n + (Number(v) || 0), 0))
 
-// What each part comes to for the amount typed, as a preview.
-const preview = computed(() => {
+// The three parts of the amount typed (equal thirds unless split by hand) - same rounding as the backend.
+const parts = computed(() => {
   const amount = Number(state.amount) || 0
-  if (state.installmentMode === 'FULL' || !amount) return []
-  // Always three parts; equal thirds unless split by hand.
-  const shares = state.customSplit ? state.shares : [100 / 3, 100 / 3, 100 / 3]
+  if (!amount) return []
+  const weighted = state.installmentMode === 'BY_TERM' && state.customSplit
   let allocated = 0
-  return shares.map((share, i) => {
-    const part = i === shares.length - 1 ? amount - allocated : Math.floor((amount * share) / 100 * 100) / 100
+  return [0, 1, 2].map((i) => {
+    const part = i === 2
+      ? amount - allocated
+      : weighted
+        ? Math.round(amount * (Number(state.shares[i]) || 0)) / 100
+        : Math.floor((amount / 3) * 100) / 100
     allocated += part
     return { label: `Part ${i + 1}`, amount: Math.round(part * 100) / 100 }
   })
+})
+
+// What each student is charged this year: the full amount, or less the first part when it is waived.
+const charge = computed(() => {
+  const amount = Number(state.amount) || 0
+  if (!state.exemptFirstTerm || !parts.value.length) return amount
+  return Math.round((amount - parts.value[0]!.amount) * 100) / 100
+})
+
+// What each part comes to, as a preview - the first one dropped when it is waived.
+const preview = computed(() => {
+  if (state.installmentMode === 'FULL') return []
+  return state.exemptFirstTerm ? parts.value.slice(1) : parts.value
 })
 
 const schema = yup.object({
@@ -63,6 +81,7 @@ watch(() => props.open, (value) => {
     state.installmentMode = current.value.installmentMode ?? 'BY_TERM'
     state.customSplit = (current.value.termShares?.length ?? 0) > 0
     state.shares = current.value.termShares?.length ? [...current.value.termShares] : [34, 33, 33]
+    state.exemptFirstTerm = !!current.value.firstTermExempt
   }
 })
 
@@ -84,6 +103,7 @@ async function onSubmit() {
     await store.updateFeeSetting(props.schoolId, state.amount || 0, {
       installmentMode: state.installmentMode,
       termShares: state.installmentMode === 'BY_TERM' && state.customSplit ? state.shares.map(Number) : [],
+      exemptFirstTerm: state.exemptFirstTerm,
     })
 
     toastSuccess(`Platform fee updated for ${clean(props.schoolName)}`)
@@ -151,6 +171,22 @@ async function onSubmit() {
             </p>
             <p class="text-xs text-muted">
               Applied to this year's platform fee straight away - only when each part is due changes, not what students owe.
+            </p>
+          </div>
+
+          <div class="space-y-1 rounded-lg border border-default p-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-medium">Waive the first term</p>
+                <p class="text-xs text-muted">For this academic year only. Students are charged for the remaining terms; next year is charged in full.</p>
+              </div>
+              <USwitch v-model="state.exemptFirstTerm" :disabled="loading" />
+            </div>
+            <p v-if="state.exemptFirstTerm && state.amount" class="text-xs text-muted">
+              Each student is charged {{ format(charge) }} this year instead of {{ format(Number(state.amount)) }}.
+            </p>
+            <p v-if="state.exemptFirstTerm !== !!current.firstTermExempt" class="text-xs text-warning">
+              Saving updates every student's account with the new platform fee straight away.
             </p>
           </div>
 

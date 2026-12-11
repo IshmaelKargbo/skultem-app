@@ -120,6 +120,15 @@ const CORE_FEATURE_ICON: StringMap = {
     'users-and-roles': 'i-lucide-users',
     'dashboard': 'i-lucide-layout-dashboard',
     'school-settings': 'i-lucide-settings',
+    'promotions': 'i-lucide-trending-up',
+    'transactions': 'i-lucide-book-text',
+    'parent-portal': 'i-lucide-house-heart',
+    'calendar': 'i-lucide-calendar-heart',
+    'exam-office': 'i-lucide-list-checks',
+    'leader-board': 'i-lucide-trophy',
+    'security': 'i-lucide-shield-check',
+    'modules': 'i-lucide-blocks',
+    'mobile-app': 'i-lucide-smartphone',
 }
 
 export function blogFeatureIcon(key: string): string {

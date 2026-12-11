@@ -89,6 +89,8 @@ const ROUTE_MODULES: [string, string | null][] = [
     ['/exam-office/broadsheet', ModuleKey.REPORT_CARDS],
     // The Grade Book's live marks are grading; its "Report cards" source needs Report Cards too (checked in the page).
     ['/gradebook', ModuleKey.GRADING],
+    // Ranks classes on their assessment scores.
+    ['/leader-board', ModuleKey.GRADING],
     ['/external-exams', ModuleKey.EXTERNAL_EXAMS],
     ['/curriculums', ModuleKey.CURRICULUM],
     ['/behaviours', ModuleKey.BEHAVIOUR],

@@ -96,6 +96,8 @@ export function useMenu() {
         { label: 'Grade Book', to: '/gradebook', icon: 'i-lucide-book-open-check', classMasterOnly: true },
         { label: 'Grade Approval', to: '/grades/approval', icon: GRADES_APPROVAL_ICON, classMasterOnly: true },
         { label: 'Exam Timetable', to: '/exam-office/timetable', icon: 'i-lucide-calendar-clock' },
+        // How each class ranks on its assessments, and who is rising or slipping.
+        { label: 'Leader Board', to: '/leader-board', icon: 'i-lucide-trophy' },
       ]
     },
 
@@ -168,6 +170,8 @@ export function useMenu() {
         { label: 'Exam Timetable', to: '/exam-office/timetable', icon: 'i-lucide-calendar-clock' },
         // One page for a class's results: live marks during the term, report-card results (what the broadsheet was) after.
         { label: 'Grade Book', to: '/gradebook', icon: 'i-lucide-book-open-check' },
+        // Not for the exam officer: the page is for teachers and the school's leadership.
+        { label: 'Leader Board', to: '/leader-board', icon: 'i-lucide-trophy', roles: [Role.ADMIN, Role.PROPRIETOR, Role.OWNER, Role.PRINCIPAL, Role.SUPER_ADMIN] },
       ]
     },
 
